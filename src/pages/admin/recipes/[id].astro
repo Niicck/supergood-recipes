@@ -1,0 +1,112 @@
+---
+export const prerender = false;
+
+import Base from '../../../layouts/Base.astro';
+import RecipeForm from '../../../components/admin/RecipeForm.astro';
+import { getRecipeById } from '../../../lib/db/recipes';
+import { getAllTags } from '../../../lib/db/tags';
+import { env } from 'cloudflare:workers';
+
+const { id } = Astro.params;
+
+const [recipe, tags] = await Promise.all([
+  getRecipeById(env.DB, id!),
+  getAllTags(env.DB),
+]);
+
+if (!recipe) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<Base title={`Edit: ${recipe.title}`}>
+  <div class="page-header">
+    <a href="/admin" class="back-link">← All recipes</a>
+    <div class="header-row">
+      <h1>{recipe.title}</h1>
+      <a href={`/recipes/${recipe.slug}`} class="btn-ghost btn-sm" target="_blank" rel="noopener">
+        View ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <RecipeForm recipe={recipe} tags={tags} />
+  </div>
+</Base>
+
+<script define:vars={{ recipeId: recipe.id, recipeSlug: recipe.slug }}>
+  const form = document.getElementById('recipe-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const errEl = document.getElementById('form-error');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const collect = window.__collectRecipeForm;
+    if (!collect) return;
+    const payload = collect();
+    if (!payload.title) {
+      errEl.textContent = 'Title is required.';
+      errEl.hidden = false;
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+    errEl.hidden = true;
+
+    try {
+      const res = await fetch(`/api/recipes/${recipeId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || 'Save failed');
+      window.location.href = `/recipes/${json.data.slug}`;
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save changes';
+    }
+  });
+</script>
+
+<style>
+  .page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .form-card {
+    padding: 1.5rem;
+  }
+</style>

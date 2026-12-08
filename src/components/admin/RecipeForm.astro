@@ -1,0 +1,495 @@
+---
+import type { Recipe, Tag } from '../../lib/types';
+
+interface Props {
+  recipe?: Recipe;
+  tags: Tag[];
+}
+
+const { recipe, tags } = Astro.props;
+
+const recipeTags = recipe?.tags?.map(t => t.id) ?? [];
+---
+
+<form id="recipe-form" novalidate>
+  <div class="form-section">
+    <div class="field">
+      <label for="title">Title <span class="required">*</span></label>
+      <input id="title" name="title" type="text" required value={recipe?.title ?? ''} />
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="2">{recipe?.description ?? ''}</textarea>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="effort">Effort</label>
+        <select id="effort" name="effort">
+          <option value="">— none —</option>
+          <option value="easy" selected={recipe?.effort === 'easy'}>Easy</option>
+          <option value="medium" selected={recipe?.effort === 'medium'}>Medium</option>
+          <option value="hard" selected={recipe?.effort === 'hard'}>Hard</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="prep_time">Prep time (min)</label>
+        <input id="prep_time" name="prep_time" type="number" min="0" value={recipe?.prep_time ?? ''} />
+      </div>
+
+      <div class="field">
+        <label for="cook_time">Cook time (min)</label>
+        <input id="cook_time" name="cook_time" type="number" min="0" value={recipe?.cook_time ?? ''} />
+      </div>
+
+      <div class="field">
+        <label for="servings">Servings</label>
+        <input id="servings" name="servings" type="number" min="1" value={recipe?.servings ?? 1} />
+      </div>
+
+      <div class="field">
+        <label for="servings_unit">Unit</label>
+        <input id="servings_unit" name="servings_unit" type="text" value={recipe?.servings_unit ?? 'servings'} />
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="section-title">Tags</h3>
+    <div class="tags-grid">
+      {tags.map(tag => (
+        <label class="tag-check">
+          <input
+            type="checkbox"
+            name="tags"
+            value={tag.id}
+            checked={recipeTags.includes(tag.id)}
+          />
+          {tag.name}
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3 class="section-title">Ingredients</h3>
+      <button type="button" class="btn-ghost btn-sm" id="add-ingredient">+ Add ingredient</button>
+    </div>
+    <div id="ingredients-list">
+      {(recipe?.ingredients ?? []).map((ing, i) => (
+        <div class="ingredient-row" data-index={i}>
+          <input type="text" placeholder="Amount" class="ing-amount" value={ing.amount ?? ''} />
+          <input type="text" placeholder="Unit" class="ing-unit" value={ing.unit ?? ''} />
+          <input type="text" placeholder="Ingredient" class="ing-name" value={ing.ingredient} />
+          <input type="text" placeholder="Group (optional)" class="ing-group" value={ing.group ?? ''} />
+          <button type="button" class="btn-remove" aria-label="Remove ingredient">×</button>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3 class="section-title">Instructions</h3>
+      <button type="button" class="btn-ghost btn-sm" id="add-instruction">+ Add step</button>
+    </div>
+    <div id="instructions-list">
+      {(recipe?.instructions ?? []).map((inst, i) => (
+        <div class="instruction-row" data-index={i}>
+          <span class="step-num">{i + 1}</span>
+          <textarea class="inst-text" rows="2">{inst.text}</textarea>
+          <div class="row-actions">
+            <button type="button" class="btn-move" data-dir="up" aria-label="Move up">↑</button>
+            <button type="button" class="btn-move" data-dir="down" aria-label="Move down">↓</button>
+            <button type="button" class="btn-remove" aria-label="Remove step">×</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="section-title">Details</h3>
+
+    <div class="field">
+      <label for="story">Story / Notes</label>
+      <textarea id="story" name="story" rows="5">{recipe?.story ?? ''}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="image_url">Image URL</label>
+      <input id="image_url" name="image_url" type="url" value={recipe?.image_url ?? ''} />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="source_url">Source URL</label>
+        <input id="source_url" name="source_url" type="url" value={recipe?.source_url ?? ''} />
+      </div>
+      <div class="field">
+        <label for="source_name">Source name</label>
+        <input id="source_name" name="source_name" type="text" value={recipe?.source_name ?? ''} />
+      </div>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <label class="published-toggle">
+      <input id="is_published" name="is_published" type="checkbox" checked={recipe?.is_published ?? false} />
+      Published
+    </label>
+    <div class="form-actions">
+      <a href="/admin" class="btn-ghost">Cancel</a>
+      <button type="submit" class="btn-primary" id="submit-btn">
+        {recipe ? 'Save changes' : 'Create recipe'}
+      </button>
+    </div>
+  </div>
+
+  <p id="form-error" class="form-error" hidden></p>
+</form>
+
+<script>
+  const ingList = document.getElementById('ingredients-list')!;
+  const instList = document.getElementById('instructions-list')!;
+
+  function makeIngRow(amount = '', unit = '', name = '', group = '') {
+    const div = document.createElement('div');
+    div.className = 'ingredient-row';
+    div.innerHTML = `
+      <input type="text" placeholder="Amount" class="ing-amount" value="${escHtml(amount)}" />
+      <input type="text" placeholder="Unit" class="ing-unit" value="${escHtml(unit)}" />
+      <input type="text" placeholder="Ingredient" class="ing-name" value="${escHtml(name)}" />
+      <input type="text" placeholder="Group (optional)" class="ing-group" value="${escHtml(group)}" />
+      <button type="button" class="btn-remove" aria-label="Remove ingredient">×</button>
+    `;
+    div.querySelector('.btn-remove')!.addEventListener('click', () => div.remove());
+    return div;
+  }
+
+  function makeInstRow(text = '') {
+    const div = document.createElement('div');
+    div.className = 'instruction-row';
+    div.innerHTML = `
+      <span class="step-num"></span>
+      <textarea class="inst-text" rows="2">${escHtml(text)}</textarea>
+      <div class="row-actions">
+        <button type="button" class="btn-move" data-dir="up" aria-label="Move up">↑</button>
+        <button type="button" class="btn-move" data-dir="down" aria-label="Move down">↓</button>
+        <button type="button" class="btn-remove" aria-label="Remove step">×</button>
+      </div>
+    `;
+    attachInstListeners(div);
+    return div;
+  }
+
+  function attachInstListeners(div: HTMLElement) {
+    div.querySelector('.btn-remove')!.addEventListener('click', () => {
+      div.remove();
+      reNumberSteps();
+    });
+    div.querySelectorAll<HTMLButtonElement>('.btn-move').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dir = btn.dataset.dir;
+        if (dir === 'up' && div.previousElementSibling) {
+          instList.insertBefore(div, div.previousElementSibling);
+        } else if (dir === 'down' && div.nextElementSibling) {
+          instList.insertBefore(div.nextElementSibling, div);
+        }
+        reNumberSteps();
+      });
+    });
+  }
+
+  function reNumberSteps() {
+    instList.querySelectorAll<HTMLElement>('.step-num').forEach((el, i) => {
+      el.textContent = String(i + 1);
+    });
+  }
+
+  function escHtml(s: string) {
+    return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  // Wire existing rows
+  ingList.querySelectorAll<HTMLElement>('.ingredient-row').forEach(row => {
+    row.querySelector('.btn-remove')!.addEventListener('click', () => row.remove());
+  });
+  instList.querySelectorAll<HTMLElement>('.instruction-row').forEach(row => {
+    attachInstListeners(row);
+  });
+  reNumberSteps();
+
+  document.getElementById('add-ingredient')!.addEventListener('click', () => {
+    ingList.appendChild(makeIngRow());
+  });
+  document.getElementById('add-instruction')!.addEventListener('click', () => {
+    instList.appendChild(makeInstRow());
+    reNumberSteps();
+  });
+
+  // Form serialisation
+  function collectForm(): Record<string, unknown> {
+    const title = (document.getElementById('title') as HTMLInputElement).value.trim();
+    const description = (document.getElementById('description') as HTMLTextAreaElement).value.trim() || null;
+    const story = (document.getElementById('story') as HTMLTextAreaElement).value.trim() || null;
+    const effort = (document.getElementById('effort') as HTMLSelectElement).value || null;
+    const prep_time = Number((document.getElementById('prep_time') as HTMLInputElement).value) || null;
+    const cook_time = Number((document.getElementById('cook_time') as HTMLInputElement).value) || null;
+    const servings = Number((document.getElementById('servings') as HTMLInputElement).value) || 1;
+    const servings_unit = (document.getElementById('servings_unit') as HTMLInputElement).value.trim() || 'servings';
+    const image_url = (document.getElementById('image_url') as HTMLInputElement).value.trim() || null;
+    const source_url = (document.getElementById('source_url') as HTMLInputElement).value.trim() || null;
+    const source_name = (document.getElementById('source_name') as HTMLInputElement).value.trim() || null;
+    const is_published = (document.getElementById('is_published') as HTMLInputElement).checked;
+
+    const tag_ids = Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[name="tags"]:checked')
+    ).map(el => Number(el.value));
+
+    const ingredients = Array.from(ingList.querySelectorAll<HTMLElement>('.ingredient-row')).map(row => ({
+      amount: (row.querySelector<HTMLInputElement>('.ing-amount')!).value.trim() || null,
+      unit: (row.querySelector<HTMLInputElement>('.ing-unit')!).value.trim() || null,
+      ingredient: (row.querySelector<HTMLInputElement>('.ing-name')!).value.trim(),
+      group: (row.querySelector<HTMLInputElement>('.ing-group')!).value.trim() || undefined,
+    })).filter(i => i.ingredient);
+
+    const instructions = Array.from(instList.querySelectorAll<HTMLElement>('.instruction-row')).map((row, i) => ({
+      step: i + 1,
+      text: (row.querySelector<HTMLTextAreaElement>('.inst-text')!).value.trim(),
+    })).filter(i => i.text);
+
+    return { title, description, story, effort, prep_time, cook_time, servings, servings_unit,
+             image_url, source_url, source_name, is_published, tag_ids, ingredients, instructions };
+  }
+
+  // Submit is handled by the parent page via a global submitRecipeForm function
+  (window as any).__collectRecipeForm = collectForm;
+</script>
+
+<style>
+  .form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .form-section:last-of-type {
+    border-bottom: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin: 0 0 0.75rem;
+  }
+
+  .section-header .section-title {
+    margin-bottom: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .field-row .field {
+    min-width: 8rem;
+  }
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .required {
+    color: var(--color-accent);
+  }
+
+  input[type="text"],
+  input[type="url"],
+  input[type="number"],
+  select,
+  textarea {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .tags-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-check {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    transition: border-color 0.15s;
+  }
+
+  .tag-check:has(input:checked) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .tag-check input {
+    width: auto;
+    accent-color: var(--color-accent);
+  }
+
+  .ingredient-row {
+    display: grid;
+    grid-template-columns: 5rem 5rem 1fr 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .instruction-row {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr auto;
+    gap: 0.5rem;
+    align-items: start;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding-top: 0.625rem;
+    text-align: right;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0.25rem 0.375rem;
+    border-radius: var(--radius);
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .btn-remove:hover {
+    color: #c0392b;
+    background-color: #fde8e8;
+  }
+
+  .btn-move {
+    background: none;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.2rem 0.35rem;
+    border-radius: calc(var(--radius) / 2);
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-move:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .published-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--color-text);
+  }
+
+  .published-toggle input {
+    width: auto;
+    accent-color: var(--color-accent);
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .form-error {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background-color: #fde8e8;
+    border: 1px solid #f5c6c6;
+    border-radius: var(--radius);
+    color: #c0392b;
+    font-size: 0.875rem;
+  }
+</style>

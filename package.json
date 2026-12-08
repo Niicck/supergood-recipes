@@ -7,12 +7,22 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:remote": "astro build && wrangler dev --config wrangler.prod.jsonc --remote",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "generate-types": "wrangler types",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "migrate:remote": "wrangler d1 migrations apply DB --config wrangler.prod.jsonc --remote",
+    "migrate:reset": "rm -rf .wrangler/state/v3/d1 && wrangler d1 migrations apply DB --local",
+    "deploy": "npm run migrate:remote && npm run build && wrangler deploy --config wrangler.prod.jsonc"
   },
   "dependencies": {
-    "astro": "^7.2.9"
+    "@astrojs/cloudflare": "^14.2.5",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.2.9",
+    "tailwindcss": "^4.3.3",
+    "wrangler": "^4.127.1"
   },
   "allowScripts": {
     "esbuild": true

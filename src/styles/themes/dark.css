@@ -1,0 +1,13 @@
+[data-theme="dark"] {
+  --color-bg: #18181a;
+  --color-surface: #232326;
+  --color-border: #38383d;
+  --color-text: #f0ede8;
+  --color-text-muted: #9e9a93;
+  --color-accent: #6aab7e;
+  --color-accent-hover: #81bc94;
+  --color-accent-text: #0f1a13;
+  --radius: 0.5rem;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+}

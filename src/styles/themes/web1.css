@@ -1,0 +1,14 @@
+/* under construction — please use netscape navigator 4.0 or better */
+[data-theme="web1"] {
+  --color-bg: #c0c0c0;
+  --color-surface: #d4d0c8;
+  --color-border: #808080;
+  --color-text: #000000;
+  --color-text-muted: #444444;
+  --color-accent: #0000ee;
+  --color-accent-hover: #551a8b;
+  --color-accent-text: #ffffff;
+  --radius: 0px;
+  --font-sans: "Verdana", "Arial", sans-serif;
+  --font-serif: "Times New Roman", Times, serif;
+}

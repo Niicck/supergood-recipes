@@ -1,0 +1,114 @@
+---
+const themes = [
+  { value: 'default', label: 'Default', emoji: '🌿' },
+  { value: 'dark', label: 'Dark', emoji: '🌙' },
+  { value: 'halloween', label: 'Halloween', emoji: '🎃' },
+  { value: 'web1', label: 'Web 1.0', emoji: '💾' },
+] as const;
+---
+
+<div class="theme-switcher">
+  <button class="theme-trigger" id="theme-trigger" aria-label="Switch theme" title="Switch theme">
+    <span id="theme-emoji" aria-hidden="true">🌿</span>
+  </button>
+  <div class="theme-menu" id="theme-menu" hidden role="menu">
+    {themes.map(t => (
+      <button class="theme-option" data-theme={t.value} role="menuitem">
+        <span aria-hidden="true">{t.emoji}</span> {t.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  const trigger = document.getElementById('theme-trigger')!;
+  const menu = document.getElementById('theme-menu')!;
+  const emojiEl = document.getElementById('theme-emoji')!;
+
+  const EMOJIS: Record<string, string> = {
+    default: '🌿',
+    dark: '🌙',
+    halloween: '🎃',
+    web1: '💾',
+  };
+
+  // Sync emoji to current theme on load
+  const current = document.documentElement.getAttribute('data-theme') || 'default';
+  emojiEl.textContent = EMOJIS[current] ?? '🌿';
+
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.theme-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-theme')!;
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('sg-theme', theme); } catch {}
+      emojiEl.textContent = EMOJIS[theme] ?? '🌿';
+      menu.hidden = true;
+    });
+  });
+
+  document.addEventListener('click', () => { menu.hidden = true; });
+</script>
+
+<style>
+  .theme-switcher {
+    position: relative;
+  }
+
+  .theme-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: border-color 0.15s;
+
+    &:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  .theme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.375rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.375rem;
+    min-width: 150px;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    &[hidden] { display: none; }
+  }
+
+  .theme-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.625rem;
+    background: none;
+    border: none;
+    border-radius: calc(var(--radius) - 2px);
+    text-align: left;
+    cursor: pointer;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    transition: background-color 0.1s;
+
+    &:hover {
+      background-color: var(--color-border);
+    }
+  }
+</style>

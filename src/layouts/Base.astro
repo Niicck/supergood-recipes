@@ -1,0 +1,126 @@
+---
+import '../styles/global.css';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'My personal recipe collection' } = Astro.props;
+const pageTitle = title === 'Home' ? 'Supergood Recipes' : `${title} · Supergood Recipes`;
+
+const isAdmin = Astro.url.pathname.startsWith('/admin');
+---
+
+<!doctype html>
+<html lang="en" data-theme="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#4a7c59" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Apply saved theme before first paint to prevent flash -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('sg-theme') || 'default';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo">Supergood Recipes</a>
+        <nav class="site-nav">
+          <a href="/grocery-list" class="nav-link">Grocery List</a>
+          {isAdmin
+            ? <a href="/" class="nav-link">← Site</a>
+            : <a href="/admin" class="nav-link admin-link">Admin</a>
+          }
+        </nav>
+        <ThemeSwitcher />
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .site-logo {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    margin-right: auto;
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius);
+    transition: color 0.15s, background-color 0.15s;
+
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--color-border);
+    }
+  }
+
+  .admin-link {
+    font-size: 0.75rem;
+    opacity: 0.6;
+  }
+
+  .site-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    min-height: calc(100vh - 3.5rem);
+  }
+</style>

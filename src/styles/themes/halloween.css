@@ -1,0 +1,13 @@
+[data-theme="halloween"] {
+  --color-bg: #0d0d0d;
+  --color-surface: #1a1208;
+  --color-border: #3d2800;
+  --color-text: #f5e6c8;
+  --color-text-muted: #a08060;
+  --color-accent: #e8730a;
+  --color-accent-hover: #ff8c1a;
+  --color-accent-text: #0d0d0d;
+  --radius: 0.25rem;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+}

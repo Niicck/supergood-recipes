@@ -1,0 +1,480 @@
+---
+import type { Ingredient, Instruction } from '../lib/types';
+
+interface Props {
+  ingredients: Ingredient[];
+  instructions: Instruction[];
+  recipeId: string;
+  recipeTitle: string;
+}
+
+const { ingredients, instructions, recipeId, recipeTitle } = Astro.props;
+
+// Group ingredients by their optional group label
+const groups: { label: string | null; items: Ingredient[] }[] = [];
+for (const ing of ingredients) {
+  const last = groups[groups.length - 1];
+  if (last && last.label === (ing.group ?? null)) {
+    last.items.push(ing);
+  } else {
+    groups.push({ label: ing.group ?? null, items: [ing] });
+  }
+}
+---
+
+<div class="sbsv">
+  <!-- Tab bar — visible only on mobile -->
+  <div class="tab-bar" role="tablist" aria-label="Recipe view">
+    <button
+      class="tab active"
+      role="tab"
+      aria-selected="true"
+      aria-controls="panel-ingredients"
+      data-panel="ingredients"
+    >
+      Ingredients ({ingredients.length})
+    </button>
+    <button
+      class="tab"
+      role="tab"
+      aria-selected="false"
+      aria-controls="panel-instructions"
+      data-panel="instructions"
+    >
+      Instructions ({instructions.length})
+    </button>
+  </div>
+
+  <div class="panels">
+    <!-- ── Ingredients ── -->
+    <section
+      id="panel-ingredients"
+      class="panel panel-ingredients"
+      aria-label="Ingredients"
+      role="tabpanel"
+    >
+      <div class="panel-header">
+        <h2 class="panel-title">Ingredients</h2>
+
+        <!-- Multiplier scaler -->
+        <select class="scaler" id="scaler" aria-label="Scale ingredients">
+          <option value="1">Normal</option>
+          <option value="0.5">Half</option>
+          <option value="2">Double</option>
+          <option value="3">Triple</option>
+        </select>
+      </div>
+
+      <ul class="ingredients-list" id="ingredients-list">
+        {groups.map(group => (
+          <>
+            {group.label && (
+              <li class="group-label" role="presentation">{group.label}</li>
+            )}
+            {group.items.map(ing => (
+              <li
+                class="ingredient-row"
+                data-amount={ing.amount ?? ''}
+                data-unit={ing.unit ?? ''}
+              >
+                <span class="ing-amount">{ing.amount}</span>
+                {ing.unit && <span class="ing-unit">{ing.unit}</span>}
+                <span class="ing-name">{ing.ingredient}</span>
+              </li>
+            ))}
+          </>
+        ))}
+      </ul>
+
+      <div class="panel-footer">
+        <button
+          class="btn-ghost grocery-btn"
+          id="add-to-grocery"
+          data-recipe-id={recipeId}
+          data-recipe-title={recipeTitle}
+          data-ingredients={JSON.stringify(ingredients)}
+        >
+          Add to Grocery List
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Instructions ── -->
+    <section
+      id="panel-instructions"
+      class="panel panel-instructions"
+      aria-label="Instructions"
+      role="tabpanel"
+    >
+      <h2 class="panel-title">Instructions</h2>
+
+      <ol class="instructions-list">
+        {instructions.map(ins => (
+          <li class="step-row">
+            <span class="step-num" aria-hidden="true">{ins.step}</span>
+            <p class="step-text">{ins.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+  // ── Tab switching (mobile) ──────────────────────────────────────────
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
+  const panels = document.querySelectorAll<HTMLElement>('.panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const panelId = `panel-${tab.dataset.panel}`;
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      panels.forEach(p => {
+        p.classList.toggle('active', p.id === panelId);
+      });
+    });
+  });
+
+  // ── Multiplier scaler ──────────────────────────────────────────────
+  function scaleAmount(raw: string, factor: number): string {
+    const str = raw.trim();
+    if (!str) return str;
+
+    // Unicode fractions
+    const unicodeFracs: Record<string, number> = {
+      '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1/3, '⅔': 2/3,
+      '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875,
+    };
+
+    let value: number | null = null;
+
+    // Mixed number: "1 1/2" or "1½"
+    const mixedSlash = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (mixedSlash) {
+      value = parseInt(mixedSlash[1]) + parseInt(mixedSlash[2]) / parseInt(mixedSlash[3]);
+    }
+
+    if (value === null) {
+      const mixedUni = str.match(/^(\d+)([¼½¾⅓⅔⅛⅜⅝⅞])$/);
+      if (mixedUni) value = parseInt(mixedUni[1]) + (unicodeFracs[mixedUni[2]] ?? 0);
+    }
+
+    // Plain fraction: "1/2"
+    if (value === null) {
+      const frac = str.match(/^(\d+)\/(\d+)$/);
+      if (frac) value = parseInt(frac[1]) / parseInt(frac[2]);
+    }
+
+    // Unicode fraction alone
+    if (value === null && unicodeFracs[str] !== undefined) value = unicodeFracs[str]!;
+
+    // Plain number
+    if (value === null) {
+      const n = parseFloat(str);
+      if (!isNaN(n)) value = n;
+    }
+
+    if (value === null) return str;
+
+    return formatAmount(value * factor);
+  }
+
+  function formatAmount(n: number): string {
+    if (n <= 0) return '0';
+    const whole = Math.floor(n);
+    const frac = n - whole;
+
+    const fracs: [number, string][] = [
+      [1/8, '⅛'], [1/4, '¼'], [1/3, '⅓'], [3/8, '⅜'],
+      [1/2, '½'], [5/8, '⅝'], [2/3, '⅔'], [3/4, '¾'], [7/8, '⅞'],
+    ];
+
+    for (const [val, sym] of fracs) {
+      if (Math.abs(frac - val) < 0.04) {
+        return whole > 0 ? `${whole} ${sym}` : sym;
+      }
+    }
+
+    if (frac < 0.04) return String(whole);
+
+    // Fallback to one decimal
+    return n.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function applyScale(factor: number) {
+    document.querySelectorAll<HTMLElement>('.ingredient-row').forEach(row => {
+      const rawAmount = row.dataset.amount ?? '';
+      const amountEl = row.querySelector<HTMLElement>('.ing-amount');
+      if (amountEl) amountEl.textContent = rawAmount ? scaleAmount(rawAmount, factor) : '';
+    });
+  }
+
+  document.getElementById('scaler')!.addEventListener('change', e => {
+    applyScale(parseFloat((e.target as HTMLSelectElement).value));
+  });
+
+  // ── Add to grocery list ─────────────────────────────────────────────
+  const groceryBtn = document.getElementById('add-to-grocery') as HTMLButtonElement;
+
+  groceryBtn.addEventListener('click', async () => {
+    const { recipeId, recipeTitle, ingredients: rawJson } = groceryBtn.dataset;
+    groceryBtn.disabled = true;
+    groceryBtn.textContent = 'Adding…';
+
+    try {
+      const res = await fetch('/api/grocery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipe_id: recipeId,
+          recipe_title: recipeTitle,
+          ingredients: JSON.parse(rawJson ?? '[]'),
+        }),
+      });
+
+      if (res.ok) {
+        groceryBtn.textContent = '✓ Added!';
+        setTimeout(() => {
+          groceryBtn.textContent = 'Add to Grocery List';
+          groceryBtn.disabled = false;
+        }, 2500);
+      } else {
+        throw new Error();
+      }
+    } catch {
+      groceryBtn.textContent = 'Error — try again';
+      groceryBtn.disabled = false;
+    }
+  });
+
+  // ── Wake lock ────────────────────────────────────────────────────────
+  let wakeLock: WakeLockSentinel | null = null;
+
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+    } catch {
+      // Silently fail — not supported or denied
+    }
+  }
+
+  acquireWakeLock();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') acquireWakeLock();
+  });
+</script>
+
+<style>
+  .sbsv {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  /* ── Tab bar ─────────────────────────────── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    transition: color 0.15s, border-color 0.15s;
+    margin-bottom: -1px;
+
+    &:hover { color: var(--color-text); }
+    &.active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+    }
+  }
+
+  /* ── Panels ──────────────────────────────── */
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  /* On mobile: only the active panel is shown */
+  .panel {
+    padding: 1.25rem;
+    display: none;
+
+    &.active, &:first-of-type {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+
+  /* On desktop: both panels shown side by side, tab bar hidden */
+  @media (min-width: 768px) {
+    .tab-bar { display: none; }
+
+    .panels {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .panel {
+      display: flex !important;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 72vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .panel-ingredients {
+      border-right: 1px solid var(--color-border);
+    }
+  }
+
+  /* ── Panel header ────────────────────────── */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    margin-right: auto;
+  }
+
+  /* ── Scaler ───────────────────────────────── */
+  .scaler {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  }
+
+  /* ── Ingredients list ────────────────────── */
+  .ingredients-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--color-text-muted);
+    margin-top: 0.875rem;
+    margin-bottom: 0.25rem;
+
+    &:first-child { margin-top: 0; }
+  }
+
+  .ingredient-row {
+    display: grid;
+    grid-template-columns: 3rem 4rem 1fr;
+    gap: 0.25rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+    font-size: 0.9rem;
+    align-items: baseline;
+
+    &:last-child { border-bottom: none; }
+  }
+
+  .ing-amount {
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .ing-unit {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .ing-name {
+    color: var(--color-text);
+  }
+
+  /* ── Panel footer ─────────────────────────── */
+  .panel-footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .grocery-btn {
+    width: 100%;
+    justify-content: center;
+
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+
+  /* ── Instructions list ────────────────────── */
+  .instructions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    counter-reset: step;
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .step-text {
+    line-height: 1.7;
+    color: var(--color-text);
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+</style>

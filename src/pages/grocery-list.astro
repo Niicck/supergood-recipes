@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import GroceryList from '../components/GroceryList.astro';
+import { getGroceryItems } from '../lib/db/grocery';
+import { env } from 'cloudflare:workers';
+
+const items = await getGroceryItems(env.DB);
+---
+
+<Base title="Grocery List">
+  <div class="grocery-page">
+    <h1 class="page-title">Grocery List</h1>
+    <GroceryList items={items} />
+  </div>
+</Base>
+
+<style>
+  .grocery-page {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0;
+  }
+</style>
