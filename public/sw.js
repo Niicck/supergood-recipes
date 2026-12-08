@@ -1,5 +1,5 @@
-const CACHE_NAME = 'supergood-recipes-v1';
-const PRECACHE_URLS = ['/', '/grocery-list'];
+const CACHE_NAME = 'supergood-recipes-v2';
+const PRECACHE_URLS = ['/'];
 
 // ─── Install ───────────────────────────────────────────────────────────────
 
@@ -37,9 +37,6 @@ self.addEventListener('fetch', (event) => {
 
   // Skip: cross-origin requests
   if (url.origin !== self.location.origin) return;
-
-  // Skip: API and admin routes — always go to network
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin/')) return;
 
   // /recipes/* — stale-while-revalidate
   if (url.pathname.startsWith('/recipes/')) {

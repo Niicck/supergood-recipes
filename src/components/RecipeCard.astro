@@ -1,29 +1,31 @@
 ---
-import type { RecipeSummary } from '../lib/types';
+import { section, tagSlug, totalTime, type Recipe } from '../lib/recipes';
 
 interface Props {
-  recipe: RecipeSummary;
+  recipe: Recipe;
 }
 
 const { recipe } = Astro.props;
-const totalTime = (recipe.prep_time ?? 0) + (recipe.cook_time ?? 0);
-const tagSlugs = recipe.tags?.map(t => t.slug).join(',') ?? '';
+const { title, description, effort, category, tags, image } = recipe.data;
+const href = `/recipes/${recipe.id}`;
+const minutes = totalTime(recipe);
 ---
 
 <article
   class="recipe-card card"
-  data-title={recipe.title.toLowerCase()}
-  data-tags={tagSlugs}
-  data-effort={recipe.effort ?? ''}
-  data-total-time={totalTime}
-  data-category={recipe.category ?? ''}
-  data-ingredients={recipe.ingredients_text}
+  data-href={href}
+  data-title={title.toLowerCase()}
+  data-tags={tags.map(tagSlug).join(',')}
+  data-effort={effort ?? ''}
+  data-total-time={minutes}
+  data-category={category ?? ''}
+  data-ingredients={section(recipe, 'Ingredients').toLowerCase()}
 >
-  <a href={`/recipes/${recipe.slug}`} class="card-link" tabindex="-1" aria-hidden="true">
-    {recipe.image_url ? (
+  <a href={href} class="card-link" tabindex="-1" aria-hidden="true">
+    {image ? (
       <img
-        src={recipe.image_url}
-        alt={recipe.title}
+        src={image}
+        alt={title}
         class="card-image"
         loading="lazy"
         width="400"
@@ -35,21 +37,21 @@ const tagSlugs = recipe.tags?.map(t => t.slug).join(',') ?? '';
   </a>
 
   <div class="card-body">
-    <a href={`/recipes/${recipe.slug}`} class="card-title">{recipe.title}</a>
-    {recipe.description && (
-      <p class="card-description">{recipe.description}</p>
+    <a href={href} class="card-title">{title}</a>
+    {description && (
+      <p class="card-description">{description}</p>
     )}
     <div class="card-meta">
-      {totalTime > 0 && <span class="meta-badge">{totalTime} min</span>}
-      {recipe.effort && <span class={`meta-badge effort-${recipe.effort}`}>{recipe.effort}</span>}
+      {minutes > 0 && <span class="meta-badge">{minutes} min</span>}
+      {effort && <span class={`meta-badge effort-${effort}`}>{effort}</span>}
     </div>
-    {recipe.tags && recipe.tags.length > 0 && (
+    {tags.length > 0 && (
       <div class="card-tags">
-        {recipe.tags.slice(0, 3).map(tag => (
-          <span class="tag-pill">{tag.name}</span>
+        {tags.slice(0, 3).map(tag => (
+          <span class="tag-pill">{tag}</span>
         ))}
-        {recipe.tags.length > 3 && (
-          <span class="tag-pill">+{recipe.tags.length - 3}</span>
+        {tags.length > 3 && (
+          <span class="tag-pill">+{tags.length - 3}</span>
         )}
       </div>
     )}

@@ -7,18 +7,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "dev:remote": "astro build && wrangler dev --config wrangler.prod.jsonc --remote",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types",
-    "migrate": "wrangler d1 migrations apply DB --local",
-    "migrate:remote": "wrangler d1 migrations apply DB --config wrangler.prod.jsonc --remote",
-    "migrate:reset": "rm -rf .wrangler/state/v3/d1 && wrangler d1 migrations apply DB --local",
-    "deploy": "npm run migrate:remote && npm run build && wrangler deploy --config wrangler.prod.jsonc"
+    "import": "node scripts/import-recipe.mjs",
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.2.5",
+    "@astrojs/markdown-remark": "^7.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.2.9",
     "tailwindcss": "^4.3.3",

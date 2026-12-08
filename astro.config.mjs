@@ -1,14 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
+import { unified } from '@astrojs/markdown-remark';
+import rehypeRecipeSections from './src/lib/rehype-recipe-sections.mjs';
 
 export default defineConfig({
   site: 'https://recipes.supergood.site',
-  output: 'server',
-  adapter: cloudflare({
-    platformProxy: { enabled: true }
-  }),
+  markdown: {
+    processor: unified({ rehypePlugins: [rehypeRecipeSections] }),
+  },
   vite: {
     plugins: [tailwindcss()]
   }

@@ -1,18 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import RecipeCard from '../components/RecipeCard.astro';
-import { getAllRecipes } from '../lib/db/recipes';
-import { getAllTags } from '../lib/db/tags';
-import { env } from 'cloudflare:workers';
+import { getRecipes, tagSlug } from '../lib/recipes';
 
-const [recipes, tags] = await Promise.all([getAllRecipes(env.DB), getAllTags(env.DB)]);
+const recipes = await getRecipes();
+const tags = [...new Set(recipes.flatMap(r => r.data.tags))].sort((a, b) => a.localeCompare(b));
 
 // Build sidebar groups — defined order, uncategorized goes to "Other"
 const GROUP_ORDER = ['Mains', 'Sides', 'Salads', 'Beans', 'Breakfast', 'Snacks'];
 const groups = new Map<string, typeof recipes>();
 
 for (const r of recipes) {
-  const key = r.category ?? 'Other';
+  const key = r.data.category ?? 'Other';
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key)!.push(r);
 }
@@ -30,10 +29,6 @@ const sortedGroups = [
   <div class="layout">
     <!-- ── Sidebar ── -->
     <nav class="sidebar" aria-label="Recipe groups">
-      <div class="sidebar-header">
-        <a href="/admin/recipes/new" class="new-recipe-btn btn-ghost">+ New</a>
-      </div>
-
       {sortedGroups.map(([group, groupRecipes]) => (
         <details class="group-section" open>
           <summary class="group-summary" data-category={group}>
@@ -41,15 +36,13 @@ const sortedGroups = [
             <span class="group-count">{groupRecipes.length}</span>
           </summary>
           <ul class="group-list">
-            {groupRecipes
-              .sort((a, b) => a.title.localeCompare(b.title))
-              .map(r => (
-                <li>
-                  <a href={`/recipes/${r.slug}`} class="group-recipe-link">
-                    {r.title}
-                  </a>
-                </li>
-              ))}
+            {groupRecipes.map(r => (
+              <li>
+                <a href={`/recipes/${r.id}`} class="group-recipe-link">
+                  {r.data.title}
+                </a>
+              </li>
+            ))}
           </ul>
         </details>
       ))}
@@ -79,8 +72,8 @@ const sortedGroups = [
 
       <div class="filter-row tag-row">
         {tags.map(tag => (
-          <button class="tag-pill tag-filter" data-tag={tag.slug}>
-            {tag.name}
+          <button class="tag-pill tag-filter" data-tag={tagSlug(tag)}>
+            {tag}
           </button>
         ))}
       </div>
@@ -196,14 +189,10 @@ const sortedGroups = [
     applyFilters();
   });
 
-  document.getElementById('surprise-me')!.addEventListener('click', async () => {
-    try {
-      const res = await fetch('/api/recipes/random');
-      if (res.ok) {
-        const { data } = await res.json() as { data: { slug: string } };
-        window.location.href = `/recipes/${data.slug}`;
-      }
-    } catch {}
+  document.getElementById('surprise-me')!.addEventListener('click', () => {
+    const visible = cards.filter(c => !c.hidden);
+    const pick = visible[Math.floor(Math.random() * visible.length)];
+    if (pick) window.location.href = pick.dataset.href!;
   });
 </script>
 
@@ -229,19 +218,6 @@ const sortedGroups = [
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
-  }
-
-  .sidebar-header {
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-    margin-bottom: 0.5rem;
-  }
-
-  .new-recipe-btn {
-    width: 100%;
-    justify-content: center;
-    font-size: 0.8125rem;
-    padding: 0.4rem 0.75rem;
   }
 
   .group-section {
