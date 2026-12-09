@@ -25,12 +25,6 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     )}
 
     <header class="recipe-header">
-      <div class="breadcrumb">
-        <a href="/">Recipes</a>
-        <span aria-hidden="true">›</span>
-        <span>{title}</span>
-      </div>
-
       <h1 class="recipe-title">{title}</h1>
 
       {description && <p class="recipe-description">{description}</p>}
@@ -93,6 +87,10 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       )}
       <Content />
     </div>
+
+    <footer class="recipe-footer">
+      <a href="/" class="btn-ghost" data-back>← All recipes</a>
+    </footer>
   </article>
 </Base>
 
@@ -138,18 +136,9 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     object-fit: cover;
   }
 
-  .breadcrumb {
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
-    display: flex;
-    gap: 0.375rem;
-    align-items: center;
-
-    a {
-      color: var(--color-accent);
-      text-decoration: none;
-      &:hover { text-decoration: underline; }
-    }
+  .recipe-footer {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
   }
 
   .recipe-header {
@@ -198,9 +187,9 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-text);
-    text-transform: capitalize;
   }
 
+  [class*="effort-"] { text-transform: capitalize; }
   .effort-easy { color: #16a34a; }
   .effort-medium { color: #d97706; }
   .effort-hard { color: #dc2626; }
@@ -335,6 +324,11 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     :global([data-section="ingredients"]) { display: none; }
   }
 
+  /* The tab already names the section. */
+  @media (max-width: 767px) {
+    .recipe-body[data-tab] :global(:is([data-section="ingredients"], [data-section="instructions"]) > h2) { display: none; }
+  }
+
   /* Desktop: side by side */
   @media (min-width: 768px) {
     .recipe-body {
@@ -347,7 +341,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
 
   @media print {
     .recipe-detail { gap: 0.75rem; max-width: none; }
-    .hero-image-wrap, .breadcrumb, .recipe-tags, .tab-bar { display: none !important; }
+    .hero-image-wrap, .recipe-tags, .tab-bar, .recipe-footer { display: none !important; }
     .recipe-header { gap: 0.25rem; }
     .recipe-title { font-size: 1.5rem; }
     .recipe-description { font-size: 0.875rem; }

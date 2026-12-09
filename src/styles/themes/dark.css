@@ -1,4 +1,4 @@
-[data-theme="dark"] {
+:root[data-theme="dark"] {
   --color-bg: #18181a;
   --color-surface: #232326;
   --color-border: #38383d;

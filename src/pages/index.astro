@@ -28,7 +28,12 @@ const sortedGroups = [
 <Base title="Home">
   <div class="layout">
     <!-- ── Sidebar ── -->
-    <nav class="sidebar" aria-label="Recipe groups">
+    <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+    <nav class="sidebar" id="sidebar" aria-label="Recipe groups">
+      <div class="drawer-header">
+        <span class="drawer-title">Browse</span>
+        <button class="drawer-close" id="drawer-close" aria-label="Close menu">✕</button>
+      </div>
       {sortedGroups.map(([group, groupRecipes]) => (
         <details class="group-section" open>
           <summary class="group-summary" data-category={group}>
@@ -51,6 +56,7 @@ const sortedGroups = [
     <!-- ── Main ── -->
     <div class="main">
       <div class="top-bar">
+        <button id="browse-toggle" class="browse-toggle btn-ghost" aria-controls="sidebar">☰ Browse</button>
         <input
           type="search"
           id="search"
@@ -58,7 +64,6 @@ const sortedGroups = [
           class="search-input"
           autocomplete="off"
         />
-        <button id="surprise-me" class="btn-primary">Surprise Me</button>
       </div>
 
       <div class="filter-row">
@@ -97,30 +102,60 @@ const sortedGroups = [
   const list = document.getElementById('recipes-list')!;
   const noResults = document.getElementById('no-results')!;
   const countEl = document.getElementById('results-count')!;
+  const searchInput = document.getElementById('search') as HTMLInputElement;
+  const layout = document.querySelector<HTMLElement>('.layout')!;
   const rows = Array.from(list.querySelectorAll<HTMLElement>('.recipe-row'));
 
-  let activeSearch = '';
-  let activeEffort = '';
-  let activeTime = 0;
-  let activeCategory = '';
-  const activeTags = new Set<string>();
+  // All filters live in the URL so back buttons and shared links restore them.
+  const params = new URLSearchParams(window.location.search);
+  const state = {
+    q: params.get('q') ?? '',
+    effort: params.get('effort') ?? '',
+    time: parseInt(params.get('time') ?? '0') || 0,
+    category: params.get('category') ?? '',
+    tags: new Set(params.getAll('tag')),
+  };
+
+  function syncUrl() {
+    const next = new URLSearchParams();
+    if (state.q) next.set('q', state.q);
+    if (state.effort) next.set('effort', state.effort);
+    if (state.time) next.set('time', String(state.time));
+    if (state.category) next.set('category', state.category);
+    state.tags.forEach(t => next.append('tag', t));
+    const query = next.toString();
+    const url = query ? `/?${query}` : '/';
+    history.replaceState(null, '', url);
+    try { sessionStorage.setItem('sg-index-url', url); } catch {}
+  }
+
+  function syncControls() {
+    searchInput.value = state.q;
+    document.querySelectorAll<HTMLElement>('.filter-chip').forEach(chip => {
+      const value = chip.dataset.filter === 'effort' ? state.effort : String(state.time);
+      chip.classList.toggle('active', chip.dataset.value === value);
+    });
+    document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
+      btn.classList.toggle('active', state.tags.has(btn.dataset.tag!));
+    });
+    document.querySelectorAll<HTMLElement>('.group-summary').forEach(summary => {
+      summary.classList.toggle('active-group', summary.dataset.category === state.category);
+    });
+  }
 
   function applyFilters() {
+    const q = state.q.toLowerCase().trim();
     let visible = 0;
     for (const row of rows) {
-      const title = row.dataset.title ?? '';
-      const ingredients = row.dataset.ingredients ?? '';
       const tags = row.dataset.tags ? row.dataset.tags.split(',') : [];
-      const effort = row.dataset.effort ?? '';
       const totalTime = parseInt(row.dataset.totalTime ?? '0');
-      const category = row.dataset.category ?? '';
 
       const ok =
-        (!activeSearch || title.includes(activeSearch) || ingredients.includes(activeSearch)) &&
-        (!activeEffort || effort === activeEffort) &&
-        (!activeTime || (totalTime > 0 && totalTime <= activeTime)) &&
-        (!activeCategory || category === activeCategory) &&
-        (activeTags.size === 0 || [...activeTags].every(t => tags.includes(t)));
+        (!q || row.dataset.title!.includes(q) || row.dataset.ingredients!.includes(q)) &&
+        (!state.effort || row.dataset.effort === state.effort) &&
+        (!state.time || (totalTime > 0 && totalTime <= state.time)) &&
+        (!state.category || row.dataset.category === state.category) &&
+        [...state.tags].every(t => tags.includes(t));
 
       row.hidden = !ok;
       if (ok) visible++;
@@ -129,92 +164,68 @@ const sortedGroups = [
     countEl.textContent = `${visible} recipe${visible !== 1 ? 's' : ''}`;
   }
 
-  // Active tags live in the URL (?tag=soup&tag=vegan) so tag filters are linkable.
-  function syncTagsToUrl() {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('tag');
-    activeTags.forEach(t => url.searchParams.append('tag', t));
-    history.replaceState(null, '', url);
-  }
-
-  function setTag(tag: string, on: boolean) {
-    on ? activeTags.add(tag) : activeTags.delete(tag);
-    document.querySelectorAll(`.tag-filter[data-tag="${tag}"]`).forEach(b => b.classList.toggle('active', on));
-    syncTagsToUrl();
+  function update() {
+    syncUrl();
+    syncControls();
     applyFilters();
   }
 
-  document.getElementById('search')!.addEventListener('input', e => {
-    activeSearch = (e.target as HTMLInputElement).value.toLowerCase().trim();
+  searchInput.addEventListener('input', () => {
+    state.q = searchInput.value;
+    syncUrl();
     applyFilters();
   });
 
   document.querySelectorAll<HTMLElement>('.filter-chip').forEach(chip => {
     chip.addEventListener('click', () => {
-      const filter = chip.dataset.filter!;
-      const value = chip.dataset.value!;
-      const wasActive = chip.classList.contains('active');
-      document.querySelectorAll(`.filter-chip[data-filter="${filter}"]`).forEach(c =>
-        c.classList.remove('active')
-      );
-      if (!wasActive) {
-        chip.classList.add('active');
-        if (filter === 'effort') activeEffort = value;
-        else activeTime = parseInt(value);
+      if (chip.dataset.filter === 'effort') {
+        state.effort = state.effort === chip.dataset.value ? '' : chip.dataset.value!;
       } else {
-        if (filter === 'effort') activeEffort = '';
-        else activeTime = 0;
+        const value = parseInt(chip.dataset.value!);
+        state.time = state.time === value ? 0 : value;
       }
-      applyFilters();
+      update();
     });
   });
 
   document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
-    btn.addEventListener('click', () => setTag(btn.dataset.tag!, !activeTags.has(btn.dataset.tag!)));
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag!;
+      state.tags.has(tag) ? state.tags.delete(tag) : state.tags.add(tag);
+      update();
+    });
   });
 
   // Tag links in rows filter in place instead of reloading.
   document.querySelectorAll<HTMLElement>('.tag-link').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
-      setTag(link.dataset.tag!, true);
+      state.tags.add(link.dataset.tag!);
+      update();
     });
   });
 
-  new URLSearchParams(window.location.search).getAll('tag').forEach(tag => setTag(tag, true));
-
-  // Sidebar group summary click → filter by category
+  // Sidebar group click filters by category; <details> still toggles.
   document.querySelectorAll<HTMLElement>('.group-summary').forEach(summary => {
-    summary.addEventListener('click', e => {
-      // Let <details> toggle naturally; also set category filter
-      const cat = summary.dataset.category!;
-      if (activeCategory === cat) {
-        activeCategory = '';
-        summary.classList.remove('active-group');
-      } else {
-        activeCategory = cat;
-        document.querySelectorAll('.group-summary').forEach(s => s.classList.remove('active-group'));
-        summary.classList.add('active-group');
-      }
-      applyFilters();
+    summary.addEventListener('click', () => {
+      state.category = state.category === summary.dataset.category ? '' : summary.dataset.category!;
+      update();
     });
   });
 
   document.getElementById('clear-filters')?.addEventListener('click', () => {
-    activeSearch = ''; activeEffort = ''; activeTime = 0; activeCategory = '';
-    activeTags.clear();
-    syncTagsToUrl();
-    (document.getElementById('search') as HTMLInputElement).value = '';
-    document.querySelectorAll('.filter-chip, .tag-filter').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.group-summary').forEach(el => el.classList.remove('active-group'));
-    applyFilters();
+    Object.assign(state, { q: '', effort: '', time: 0, category: '', tags: new Set() });
+    update();
   });
 
-  document.getElementById('surprise-me')!.addEventListener('click', () => {
-    const visible = rows.filter(c => !c.hidden);
-    const pick = visible[Math.floor(Math.random() * visible.length)];
-    if (pick) window.location.href = pick.dataset.href!;
-  });
+  // Mobile drawer
+  const setDrawer = (open: boolean) => layout.classList.toggle('drawer-open', open);
+  document.getElementById('browse-toggle')!.addEventListener('click', () => setDrawer(true));
+  document.getElementById('drawer-close')!.addEventListener('click', () => setDrawer(false));
+  document.getElementById('drawer-backdrop')!.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
+
+  update();
 </script>
 
 <style>
@@ -223,11 +234,6 @@ const sortedGroups = [
     grid-template-columns: 220px 1fr;
     gap: 2rem;
     align-items: start;
-  }
-
-  @media (max-width: 768px) {
-    .layout { grid-template-columns: 1fr; }
-    .sidebar { display: none; } /* TODO: mobile drawer */
   }
 
   /* ── Sidebar ── */
@@ -405,5 +411,68 @@ const sortedGroups = [
     cursor: pointer;
     text-decoration: underline;
     font-size: inherit;
+  }
+
+  .browse-toggle, .drawer-header, .drawer-backdrop { display: none; }
+
+  /* Mobile: sidebar becomes an off-canvas drawer */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+
+    .browse-toggle { display: inline-flex; flex-shrink: 0; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 60;
+      width: min(85vw, 320px);
+      max-height: none;
+      padding: 1rem;
+      background: var(--color-bg);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      font-size: 1.125rem;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .drawer-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .group-recipe-link { font-size: 0.875rem; padding: 0.35rem 0.375rem; }
+
+    .drawer-open {
+      .sidebar { transform: none; }
+      .drawer-backdrop { opacity: 1; pointer-events: auto; }
+    }
   }
 </style>

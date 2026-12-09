@@ -1,4 +1,4 @@
-const CACHE_NAME = 'supergood-recipes-v2';
+const CACHE_NAME = 'supergood-recipes-v3';
 const PRECACHE_URLS = ['/'];
 
 // ─── Install ───────────────────────────────────────────────────────────────
@@ -38,35 +38,11 @@ self.addEventListener('fetch', (event) => {
   // Skip: cross-origin requests
   if (url.origin !== self.location.origin) return;
 
-  // /recipes/* — stale-while-revalidate
-  if (url.pathname.startsWith('/recipes/')) {
-    event.respondWith(staleWhileRevalidate(request));
-    return;
-  }
-
-  // Everything else — network-first with cache fallback
+  // Network-first so deploys show immediately; the cache is only an offline fallback.
   event.respondWith(networkFirst(request));
 });
 
 // ─── Strategies ────────────────────────────────────────────────────────────
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
-
-  // Kick off a background revalidation regardless of whether we have a cache hit
-  const revalidation = fetch(request)
-    .then((response) => {
-      if (response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => {
-      // Background update failed — silently ignore, cached version still served
-    });
-
-  // Serve cached version immediately if available, otherwise wait for network
-  return cached ?? revalidation;
-}
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);

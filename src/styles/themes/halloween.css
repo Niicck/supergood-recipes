@@ -1,4 +1,4 @@
-[data-theme="halloween"] {
+:root[data-theme="halloween"] {
   --color-bg: #0d0d0d;
   --color-surface: #1a1208;
   --color-border: #3d2800;

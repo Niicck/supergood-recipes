@@ -1,4 +1,4 @@
-[data-theme="default"] {
+:root[data-theme="default"] {
   --color-bg: #faf9f6;
   --color-surface: #ffffff;
   --color-border: #e2ddd6;

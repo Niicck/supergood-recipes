@@ -44,8 +44,28 @@ const pageTitle = title === 'Home' ? 'Supergood Recipes' : `${title} · Supergoo
     </main>
 
     <script>
+      // Back links return to the index with its last filters, via history when we came from there.
+      document.querySelectorAll<HTMLAnchorElement>('a[data-back]').forEach(link => {
+        let indexUrl = '/';
+        try { indexUrl = sessionStorage.getItem('sg-index-url') ?? '/'; } catch {}
+        link.href = indexUrl;
+        link.addEventListener('click', e => {
+          const ref = document.referrer && new URL(document.referrer);
+          if (ref && ref.origin === location.origin && ref.pathname === '/' && history.length > 1) {
+            e.preventDefault();
+            history.back();
+          }
+        });
+      });
+
+      // The offline cache serves stale pages, so only use it in production and clear it in dev.
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        if (import.meta.env.PROD) {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        } else {
+          navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+          caches?.keys().then(keys => keys.forEach(k => caches.delete(k)));
+        }
       }
     </script>
   </body>
@@ -89,6 +109,11 @@ const pageTitle = title === 'Home' ? 'Supergood Recipes' : `${title} · Supergoo
     padding: 2rem 1rem;
     min-height: calc(100vh - 3.5rem);
   }
+
+  @media (max-width: 768px) {
+    .site-main { padding-top: 1rem; }
+  }
+
   @media print {
     .site-header { display: none; }
     .site-main { padding: 0; min-height: 0; max-width: none; }

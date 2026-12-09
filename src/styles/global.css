@@ -3,6 +3,7 @@
 @import "./themes/dark.css";
 @import "./themes/halloween.css";
 @import "./themes/web1.css";
+@import "./themes/1993.css";
 
 :root {
   --color-bg: #faf9f6;
@@ -92,7 +93,7 @@ body {
 @media print {
   @page { margin: 0.5in; }
 
-  html[data-theme] {
+  :root[data-theme] {
     --color-bg: #fff;
     --color-surface: #fff;
     --color-border: #ccc;

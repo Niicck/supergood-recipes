@@ -75,7 +75,7 @@ Recipes converted from the old database and anything brought in with `npm run im
 | `npm run build`          | Builds the static site into `dist/`                    |
 | `npm run preview`        | Serves `dist/` locally                                 |
 | `npm run import -- <url>`| Scrapes a recipe page into a new markdown file         |
-| `npm run deploy`         | Builds and deploys to Cloudflare (needs `wrangler login`) |
+| `npm run deploy`         | Builds and deploys to Cloudflare (needs `npx wrangler login`) |
 
 ## Project layout
 
@@ -83,13 +83,13 @@ Recipes converted from the old database and anything brought in with `npm run im
 src/
   content/recipes/          the recipes
   content.config.ts         frontmatter schema
-  pages/index.astro         index: search, filters, sidebar, Surprise Me
+  pages/index.astro         index: search, filters, sidebar
   pages/recipes/[slug].astro  recipe page
-  components/               RecipeCard, ThemeSwitcher
+  components/               RecipeRow, ThemeSwitcher
   layouts/Base.astro        site shell and theme bootstrapping
   lib/recipes.ts            collection helpers
   lib/rehype-recipe-sections.mjs  wraps each ## section so pages can lay them out
-  styles/                   global CSS and themes (default, dark, halloween, web1)
+  styles/                   global CSS and themes (default, dark, halloween, web1, 1993)
 scripts/
   import-recipe.mjs         URL import
   lib/recipe-markdown.mjs   renders a recipe as markdown

@@ -1,5 +1,5 @@
 /* under construction — please use netscape navigator 4.0 or better */
-[data-theme="web1"] {
+:root[data-theme="web1"] {
   --color-bg: #c0c0c0;
   --color-surface: #d4d0c8;
   --color-border: #808080;
@@ -11,4 +11,192 @@
   --radius: 0px;
   --font-sans: "Verdana", "Arial", sans-serif;
   --font-serif: "Times New Roman", Times, serif;
+}
+
+/* Beveled chrome, underlined links, and tighter spacing, scoped to this theme. */
+:root[data-theme="web1"] {
+  --bevel-out: 2px outset #e8e8e8;
+  --bevel-in: 2px inset #e8e8e8;
+
+  body {
+    transition: none;
+    line-height: 1.45;
+  }
+
+  a { color: #0000ee; text-decoration: underline; }
+  a:visited { color: #551a8b; }
+
+  /* Header */
+  .site-header {
+    background: #c0c0c0;
+    border-bottom: 2px groove #fff;
+  }
+  .site-logo {
+    color: #000080;
+    font-size: 1.375rem;
+    text-decoration: none;
+  }
+
+  /* Buttons, chips, tags, badges: square and raised */
+  :is(.filter-chip, .tag-pill, .btn-ghost, .btn-primary, .theme-trigger, .meta-badge, .group-count) {
+    border-radius: 0;
+    border: var(--bevel-out);
+    background: #c0c0c0;
+    color: #000;
+    text-decoration: none;
+    box-shadow: none;
+    transition: none;
+  }
+  :is(.filter-chip, .tag-pill, .btn-ghost, .theme-trigger):hover {
+    color: #000;
+    border-color: #e8e8e8;
+    background: #d4d0c8;
+  }
+  :is(.filter-chip, .tag-filter).active,
+  :is(.filter-chip, .tag-pill, .btn-ghost, .theme-trigger):active {
+    border: var(--bevel-in);
+    background: #a8a8a8;
+    color: #000;
+  }
+  .btn-ghost { color: #0000ee; text-decoration: underline; }
+  .meta-badge { font-weight: 700; }
+  .effort-easy { color: #008000; }
+  .effort-medium { color: #806000; }
+  .effort-hard { color: #c00000; }
+  .meta-badge:is(.effort-easy, .effort-medium, .effort-hard) { background: #c0c0c0; }
+
+  .theme-menu {
+    border-radius: 0;
+    border: var(--bevel-out);
+    background: #c0c0c0;
+    box-shadow: 2px 2px 0 #000;
+  }
+  .theme-option { border-radius: 0; color: #000; }
+  .theme-option:hover { background: #000080; color: #fff; }
+
+  /* Search box: sunken white field */
+  .search-input {
+    border-radius: 0;
+    border: var(--bevel-in);
+    background: #fff;
+    box-shadow: none;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+  }
+  .search-input:focus { border: var(--bevel-in); box-shadow: none; outline: 1px dotted #000; }
+
+  /* Index */
+  .main { gap: 0.5rem; }
+  .filter-row { gap: 0.25rem; }
+  .recipes-list { border-top: 2px groove #fff; }
+  .recipe-row {
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px dotted #808080;
+  }
+  .recipe-row:hover { background: #d4d0c8; }
+  .row-title {
+    color: #0000ee;
+    text-decoration: underline;
+  }
+  .row-meta { gap: 0.125rem 0.5rem; align-items: baseline; }
+  .row-meta .tag-link {
+    border: none;
+    background: none;
+    padding: 0;
+    color: #0000ee;
+    text-decoration: underline;
+    font-size: 0.75rem;
+  }
+  .row-meta .tag-link:hover { background: none; color: #551a8b; }
+  .recipe-row:hover .row-title { color: #551a8b; }
+  .group-summary.active-group { background: #000080; color: #fff; }
+  .group-summary:hover { background: #d4d0c8; }
+  .group-recipe-link { color: #0000ee; text-decoration: underline; }
+  .group-recipe-link:hover { background: none; color: #551a8b; }
+  .sidebar { gap: 0; }
+
+  /* Recipe page */
+  .recipe-detail { gap: 1rem; }
+  .recipe-header { gap: 0.5rem; }
+  .recipe-title { font-size: clamp(1.75rem, 4vw, 2.25rem); }
+  .meta-label { color: #000080; }
+  .recipe-footer { border-top: 2px groove #fff; padding-top: 1rem; }
+
+  .recipe-body {
+    gap: 1rem;
+    line-height: 1.45;
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 0.5rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 2px groove #fff;
+    }
+
+    h3 {
+      font-size: 1rem;
+      color: #000080;
+      border-bottom: none;
+      text-decoration: underline;
+      margin: 0.75rem 0 0.25rem;
+    }
+
+    p { margin: 0 0 0.5rem; }
+
+    [data-section="ingredients"],
+    [data-section="instructions"] {
+      background: #d4d0c8;
+      border: var(--bevel-out);
+      padding: 0.75rem 1rem;
+    }
+
+    [data-section="ingredients"] ul {
+      list-style: square;
+      padding-left: 1.25rem;
+
+      & > li {
+        border-bottom: none;
+        padding: 0.1rem 0;
+      }
+    }
+
+    [data-section="instructions"] ol {
+      gap: 0.5rem;
+
+      & > li {
+        grid-template-columns: 1.75rem 1fr;
+        gap: 0.25rem;
+
+        &::before {
+          content: counter(step) ".";
+          align-self: start;
+          justify-content: flex-end;
+          width: auto;
+          height: auto;
+          margin: 0;
+          padding-right: 0.25rem;
+          border-radius: 0;
+          background: none;
+          color: #000;
+          font-size: inherit;
+        }
+      }
+    }
+
+    [data-section="notes"] { border-top: 2px groove #fff; padding-top: 1rem; }
+  }
+
+  /* Mobile drawer */
+  .sidebar { background: #c0c0c0; }
+  .drawer-header { border-bottom: 2px groove #fff; }
+}
+
+/* Plain page: roomier details row, and no tabs; sections just stack on mobile. */
+:root[data-theme="web1"] {
+  .recipe-meta-row { gap: 0.75rem 2.25rem; }
+  .meta-item { gap: 0.375rem; }
+
+  .tab-bar { display: none; }
+  .recipe-body [data-section],
+  .recipe-body [data-section] > h2 { display: block !important; }
 }

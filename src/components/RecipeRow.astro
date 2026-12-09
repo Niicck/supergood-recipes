@@ -13,7 +13,6 @@ const minutes = totalTime(recipe);
 
 <li
   class="recipe-row"
-  data-href={href}
   data-title={title.toLowerCase()}
   data-tags={tags.map(tagSlug).join(',')}
   data-effort={effort ?? ''}
@@ -49,7 +48,7 @@ const minutes = totalTime(recipe);
 
     @media (max-width: 640px) {
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
     }
   }
 

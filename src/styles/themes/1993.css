@@ -1,0 +1,64 @@
+/* 1993: no CSS yet. Browser defaults, no layout, everything in one long column.
+   The site header and theme switcher keep their normal layout in every theme. */
+:root[data-theme="1993"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-border: transparent;
+  --color-text: #000000;
+  --color-text-muted: #000000;
+  --color-accent: #0000ee;
+  --color-accent-hover: #551a8b;
+  --color-accent-text: #000000;
+  --radius: 0px;
+  --font-sans: "Times New Roman", Times, serif;
+  --font-serif: "Times New Roman", Times, serif;
+
+  body {
+    transition: none;
+    font-size: 16px;
+    line-height: normal;
+  }
+
+  :is(h1, h2, h3, p, ul, ol, li, a, summary, button, input, .meta-label, .meta-value, .group-name, .group-count, .results-count, .meta-badge):not(.site-header *) {
+    all: revert;
+  }
+  .recipe-body [data-section] :is(ul, ol, li) { all: revert; }
+  .recipe-body [data-section="instructions"] ol > li::before,
+  .row-title::after { content: none; }
+
+  /* No layout: every container is just a block in the page flow. */
+  .site-main { padding: 8px !important; }
+
+  :is(.site-main, .layout, .main, .top-bar, .filter-row, .sidebar,
+      .recipe-row, .row-main, .row-meta, .recipe-detail, .recipe-header, .recipe-meta-row,
+      .meta-item, .recipe-tags, .recipe-body, .recipe-footer) {
+    display: block;
+    position: static;
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    overflow: visible;
+    line-height: normal;
+  }
+  .recipe-body [data-section],
+  .recipe-body [data-section] > h2 { display: block !important; }
+  .recipe-body [data-section="notes"] { border: none; padding: 0; }
+
+  /* No phone menu or tabs in 1993: the sidebar is just the top of the page. */
+  :is(.browse-toggle, .drawer-header, .drawer-backdrop, .tab-bar, .filter-divider) { display: none !important; }
+
+  /* Bare minimum so words don't run together and filters show they're on. */
+  :is(.recipe-tags, .row-meta, .filter-row) > :not(.site-header *) { margin-right: 0.25em; }
+  .meta-label::after { content: ": "; }
+  .group-count::before { content: " ("; }
+  .group-count::after { content: ")"; }
+  :is(.filter-chip, .tag-filter).active,
+  .group-summary.active-group { font-weight: bold; }
+}
