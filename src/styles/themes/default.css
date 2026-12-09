@@ -7,6 +7,8 @@
   --color-accent: #4a7c59;
   --color-accent-hover: #3a6147;
   --color-accent-text: #ffffff;
+  --color-tag-bg: #e2ddd6;
+  --color-tag-text: #4d4840;
   --radius: 0.5rem;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Lora", ui-serif, Georgia, serif;

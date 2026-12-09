@@ -80,8 +80,8 @@ body {
 
 .tag-pill {
   display: inline-block;
-  background-color: var(--color-border);
-  color: var(--color-text-muted);
+  background-color: var(--color-tag-bg, var(--color-border));
+  color: var(--color-tag-text, var(--color-text-muted));
   border-radius: 9999px;
   padding: 0.2rem 0.65rem;
   font-size: 0.75rem;

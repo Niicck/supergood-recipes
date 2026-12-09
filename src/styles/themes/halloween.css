@@ -4,9 +4,11 @@
   --color-border: #3d2800;
   --color-text: #f5e6c8;
   --color-text-muted: #a08060;
-  --color-accent: #e8730a;
-  --color-accent-hover: #ff8c1a;
+  --color-accent: #c96a2b;
+  --color-accent-hover: #d27639;
   --color-accent-text: #0d0d0d;
+  --color-tag-bg: #4a3418;
+  --color-tag-text: #ecd9b4;
   --radius: 0.25rem;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Lora", ui-serif, Georgia, serif;
