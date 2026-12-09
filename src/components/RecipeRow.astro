@@ -1,0 +1,120 @@
+---
+import { section, tagSlug, totalTime, type Recipe } from '../lib/recipes';
+
+interface Props {
+  recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+const { title, description, effort, category, tags } = recipe.data;
+const href = `/recipes/${recipe.id}`;
+const minutes = totalTime(recipe);
+---
+
+<li
+  class="recipe-row"
+  data-href={href}
+  data-title={title.toLowerCase()}
+  data-tags={tags.map(tagSlug).join(',')}
+  data-effort={effort ?? ''}
+  data-total-time={minutes}
+  data-category={category ?? ''}
+  data-ingredients={section(recipe, 'Ingredients').toLowerCase()}
+>
+  <div class="row-main">
+    <a href={href} class="row-title">{title}</a>
+    {description && <p class="row-description">{description}</p>}
+  </div>
+  <div class="row-meta">
+    {minutes > 0 && <span class="meta-badge">{minutes} min</span>}
+    {effort && <span class={`meta-badge effort-${effort}`}>{effort}</span>}
+    {tags.map(tag => (
+      <a href={`/?tag=${tagSlug(tag)}`} class="tag-pill tag-link" data-tag={tagSlug(tag)}>{tag}</a>
+    ))}
+  </div>
+</li>
+
+<style>
+  .recipe-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    transition: background-color 0.1s;
+
+    &:hover { background-color: var(--color-surface); }
+    &[hidden] { display: none; }
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .row-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row-title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+
+    /* Whole row is clickable; tag links sit above this overlay. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .recipe-row:hover & { color: var(--color-accent); }
+  }
+
+  .row-description {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    max-width: 50%;
+
+    @media (max-width: 640px) {
+      justify-content: flex-start;
+      max-width: none;
+    }
+  }
+
+  .tag-link {
+    position: relative;
+    z-index: 1;
+
+    &:hover { color: var(--color-accent); }
+  }
+
+  .meta-badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-border);
+    color: var(--color-text-muted);
+    text-transform: capitalize;
+  }
+
+  .effort-easy { background-color: #d1fae5; color: #065f46; }
+  .effort-medium { background-color: #fef3c7; color: #92400e; }
+  .effort-hard { background-color: #fee2e2; color: #991b1b; }
+</style>

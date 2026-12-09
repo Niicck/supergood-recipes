@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getRecipes, section, totalTime, type Recipe } from '../../lib/recipes';
+import { getRecipes, section, tagSlug, totalTime, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
   const recipes = await getRecipes();
@@ -70,7 +70,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
 
       {tags.length > 0 && (
         <div class="recipe-tags">
-          {tags.map(tag => <span class="tag-pill">{tag}</span>)}
+          {tags.map(tag => <a href={`/?tag=${tagSlug(tag)}`} class="tag-pill">{tag}</a>)}
         </div>
       )}
 
@@ -240,13 +240,14 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       margin: 0 0 1rem;
     }
 
+    /* Ingredient group labels ("Spices", "Sauce") */
     :global(h3) {
-      font-size: 0.7rem;
+      font-size: 1.0625rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--color-text-muted);
-      margin: 1rem 0 0.25rem;
+      color: var(--color-text);
+      margin: 1.5rem 0 0.25rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 2px solid var(--color-accent);
     }
 
     :global(p) { margin: 0 0 1rem; }
@@ -341,6 +342,33 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       .tab-bar { display: none; }
       :global([data-section="ingredients"]) { grid-column: 1; display: block !important; }
       :global([data-section="instructions"]) { grid-column: 2; display: block !important; }
+    }
+  }
+
+  @media print {
+    .recipe-detail { gap: 0.75rem; max-width: none; }
+    .hero-image-wrap, .breadcrumb, .recipe-tags, .tab-bar { display: none !important; }
+    .recipe-header { gap: 0.25rem; }
+    .recipe-title { font-size: 1.5rem; }
+    .recipe-description { font-size: 0.875rem; }
+    .recipe-meta-row { gap: 1rem; }
+
+    .recipe-body {
+      grid-template-columns: 2fr 3fr;
+      gap: 0.75rem 1.5rem;
+      font-size: 10.5pt;
+      line-height: 1.4;
+
+      :global(h2) { font-size: 1.05rem; margin: 0 0 0.375rem; }
+      :global(h3) { font-size: 0.95rem; margin: 0.625rem 0 0.125rem; }
+      :global(p) { margin: 0 0 0.5rem; }
+      :global([data-section="ingredients"]) { grid-column: 1; display: block !important; }
+      :global([data-section="instructions"]) { grid-column: 2; display: block !important; }
+      :global([data-section="ingredients"] ul > li) { padding: 0.1rem 0; }
+      :global([data-section="instructions"] ol) { gap: 0.4rem; }
+      :global([data-section="instructions"] ol > li) { grid-template-columns: 1.5rem 1fr; gap: 0.375rem; break-inside: avoid; }
+      :global([data-section="instructions"] ol > li::before) { width: 1.25rem; height: 1.25rem; font-size: 0.65rem; margin-top: 0; }
+      :global([data-section="notes"]) { padding-top: 0.5rem; }
     }
   }
 </style>

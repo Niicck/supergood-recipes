@@ -2,6 +2,7 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "supergood-recipes",
 	"compatibility_date": "2026-08-28",
+	"routes": [{ "pattern": "recipes.supergood.site", "custom_domain": true }],
 	"assets": {
 		"directory": "./dist"
 	}
