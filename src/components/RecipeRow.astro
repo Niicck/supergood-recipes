@@ -26,7 +26,7 @@ const minutes = totalTime(recipe);
   </div>
   <div class="row-meta">
     {minutes > 0 && <span class="meta-badge">{minutes} min</span>}
-    {effort && <span class={`meta-badge effort-${effort}`}>{effort}</span>}
+    {effort && <span class="meta-badge">{effort}</span>}
     {tags.map(tag => (
       <a href={`/?tag=${tagSlug(tag)}`} class="tag-pill tag-link" data-tag={tagSlug(tag)}>{tag}</a>
     ))}
@@ -104,16 +104,12 @@ const minutes = totalTime(recipe);
   }
 
   .meta-badge {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    padding: 0.15rem 0.5rem;
+    padding: 0.2rem 0.65rem;
     border-radius: 9999px;
     background-color: var(--color-tag-bg, var(--color-border));
     color: var(--color-tag-text, var(--color-text-muted));
     text-transform: capitalize;
   }
-
-  .effort-easy { background-color: #d1fae5; color: #065f46; }
-  .effort-medium { background-color: #fef3c7; color: #92400e; }
-  .effort-hard { background-color: #fee2e2; color: #991b1b; }
 </style>
