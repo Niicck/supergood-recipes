@@ -34,11 +34,11 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
       } catch {}
     </script>
   </head>
-  <body id="top">
+  <body>
     <header class:list={['site-header', { bare: bareHeader }]}>
       <div class="header-inner">
         {!bareHeader && (
-          <a href="/" class="site-logo" aria-label="supergood recipes">supergood<Sun />recipes</a>
+          <a href="/" class="site-logo" aria-label="supergood site">supergood<Sun />site</a>
         )}
         <div class="theme-slot"><ThemeSwitcher /></div>
       </div>
@@ -50,9 +50,7 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <a href="/" class="footer-name" aria-label="supergood recipes">supergood<Sun />recipes</a>
-        <p class="footer-note">Home-cooked favorites, adapted with gratitude from the cooks who made them first.</p>
-        <a href="#top" class="footer-top">Back to top ↑</a>
+        <a href="/" class="footer-name" aria-label="supergood site">supergood<Sun />site</a>
       </div>
     </footer>
 
@@ -148,10 +146,6 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
     max-width: 36rem;
     margin: 0 auto;
     padding: 3.5rem 1.5rem 4.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
     text-align: center;
   }
 
@@ -163,23 +157,6 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
     text-decoration: none;
 
     &:hover { color: var(--color-accent); }
-  }
-
-  .footer-note {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-text-muted);
-    text-wrap: balance;
-  }
-
-  .footer-top {
-    margin-top: 0.75rem;
-    font-size: 0.8125rem;
-    color: var(--color-accent);
-    text-decoration: none;
-
-    &:hover { text-decoration: underline; }
   }
 
   @media (max-width: 768px) {

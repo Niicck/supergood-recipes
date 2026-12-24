@@ -115,3 +115,7 @@ public/
 ## Deploying
 
 See [docs/deploy.md](docs/deploy.md).
+
+## License
+
+The code is [MIT licensed](LICENSE). That doesn't cover the recipes in `src/content/recipes/` or the images: many are adapted from or link to other sites, and belong to their original authors.
