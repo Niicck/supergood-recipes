@@ -35,8 +35,7 @@ The filename becomes the URL: `minestrone.md` → `/recipes/minestrone`.
 ---
 title: Minestrone
 description: One-line summary for the card.   # optional
-category: Mains          # sidebar group: Mains, Sides, Salads, Beans, Breakfast, Snacks, or anything else
-tags: [Dinner, Soup, Vegetarian]
+tags: [Veggies, Beans, Dinner, Soup]   # Chicken, Meat, Vegan Mains, Rice, Beans, Lentils, Veggies, Salad are sidebar categories
 effort: easy             # easy | medium | hard
 prep_time: 15            # minutes
 cook_time: 35            # minutes
@@ -70,6 +69,10 @@ Anything else: history, tweaks, what worked.
 Only `title` is required. The schema is in `src/content.config.ts`, and the build fails on invalid frontmatter.
 
 Use the `## Ingredients`, `## Instructions` and `## Notes` headings exactly as written. The recipe page puts Ingredients and Instructions side by side on desktop and in tabs on mobile, and the index searches the Ingredients section. `###` headings inside Ingredients become group labels.
+
+### Categories
+
+Categories are ordinary tags that the sidebar promotes: Chicken, Meat, Vegan Mains, Rice, Beans, Lentils, Veggies, Salad. A recipe shows under every category it's tagged with, and recipes with none land in "Everything else". The list lives in `CATEGORY_TAGS` in `src/lib/recipes.ts`.
 
 ### Needs Review
 

@@ -10,7 +10,6 @@ const recipes = defineCollection({
   schema: z.object({
     title: z.string(),
     description: blank(z.string()),
-    category: blank(z.string()),
     tags: z.array(z.string()).nullish().transform(v => v ?? []),
     effort: blank(z.enum(['easy', 'medium', 'hard'])),
     prep_time: blank(z.number()),

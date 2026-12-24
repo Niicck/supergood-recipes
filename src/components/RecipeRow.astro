@@ -6,19 +6,18 @@ interface Props {
 }
 
 const { recipe } = Astro.props;
-const { title, description, effort, category, tags } = recipe.data;
+const { title, description, effort, tags } = recipe.data;
 const href = `/recipes/${recipe.id}`;
 const minutes = totalTime(recipe);
+const searchText = [title, ...tags, section(recipe, 'Ingredients')].join(' ').toLowerCase();
 ---
 
 <li
   class="recipe-row"
-  data-title={title.toLowerCase()}
   data-tags={tags.map(tagSlug).join(',')}
   data-effort={effort ?? ''}
   data-total-time={minutes}
-  data-category={category ?? ''}
-  data-ingredients={section(recipe, 'Ingredients').toLowerCase()}
+  data-search={searchText}
 >
   <div class="row-main">
     <a href={href} class="row-title">{title}</a>

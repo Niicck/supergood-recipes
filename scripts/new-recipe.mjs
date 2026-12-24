@@ -18,8 +18,7 @@ if (existsSync(path)) {
 writeFileSync(path, `---
 title: ${JSON.stringify(title)}
 description:
-category:
-tags: []
+tags: []           # Chicken, Meat, Vegan Mains, Rice, Beans, Lentils, Veggies, Salad show in the sidebar
 effort:            # easy | medium | hard
 prep_time:         # minutes
 cook_time:         # minutes

@@ -1,28 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import RecipeRow from '../components/RecipeRow.astro';
-import { getRecipes, tagSlug } from '../lib/recipes';
+import { CATEGORY_TAGS, getRecipes, tagSlug } from '../lib/recipes';
 
 const recipes = await getRecipes();
-const tags = [...new Set(recipes.flatMap(r => r.data.tags))].sort((a, b) => a.localeCompare(b));
 
-// Build sidebar groups — defined order, uncategorized goes to "Other"
-const GROUP_ORDER = ['Mains', 'Sides', 'Salads', 'Beans', 'Breakfast', 'Snacks'];
-const groups = new Map<string, typeof recipes>();
+// Category tags live in the sidebar, so the chip row shows only the rest.
+const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
+  .filter(tag => !CATEGORY_TAGS.includes(tag))
+  .sort((a, b) => a.localeCompare(b));
 
-for (const r of recipes) {
-  const key = r.data.category ?? 'Other';
-  if (!groups.has(key)) groups.set(key, []);
-  groups.get(key)!.push(r);
-}
-
-// Sort groups: defined order first, then anything else alphabetically
-const sortedGroups = [
-  ...GROUP_ORDER.filter(g => groups.has(g)).map(g => [g, groups.get(g)!] as const),
-  ...[...groups.entries()]
-    .filter(([k]) => !GROUP_ORDER.includes(k))
-    .sort(([a], [b]) => a.localeCompare(b)),
-];
+// A recipe appears under every category it's tagged with; untagged ones go last.
+const groups = [
+  ...CATEGORY_TAGS.map(tag => ({ name: tag, tag: tagSlug(tag), recipes: recipes.filter(r => r.data.tags.includes(tag)) })),
+  { name: 'Everything else', tag: '', recipes: recipes.filter(r => !r.data.tags.some(t => CATEGORY_TAGS.includes(t))) },
+].filter(group => group.recipes.length > 0);
 ---
 
 <Base title="Home">
@@ -34,14 +26,14 @@ const sortedGroups = [
         <span class="drawer-title">Browse</span>
         <button class="drawer-close" id="drawer-close" aria-label="Close menu">✕</button>
       </div>
-      {sortedGroups.map(([group, groupRecipes]) => (
+      {groups.map(group => (
         <details class="group-section" open>
-          <summary class="group-summary" data-category={group}>
-            <span class="group-name">{group}</span>
-            <span class="group-count">{groupRecipes.length}</span>
+          <summary class="group-summary" data-tag={group.tag || undefined}>
+            <span class="group-name">{group.name}</span>
+            <span class="group-count">{group.recipes.length}</span>
           </summary>
           <ul class="group-list">
-            {groupRecipes.map(r => (
+            {group.recipes.map(r => (
               <li>
                 <a href={`/recipes/${r.id}`} class="group-recipe-link">
                   {r.data.title}
@@ -112,7 +104,6 @@ const sortedGroups = [
     q: params.get('q') ?? '',
     effort: params.get('effort') ?? '',
     time: parseInt(params.get('time') ?? '0') || 0,
-    category: params.get('category') ?? '',
     tags: new Set(params.getAll('tag')),
   };
 
@@ -121,7 +112,6 @@ const sortedGroups = [
     if (state.q) next.set('q', state.q);
     if (state.effort) next.set('effort', state.effort);
     if (state.time) next.set('time', String(state.time));
-    if (state.category) next.set('category', state.category);
     state.tags.forEach(t => next.append('tag', t));
     const query = next.toString();
     const url = query ? `/?${query}` : '/';
@@ -138,8 +128,8 @@ const sortedGroups = [
     document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
       btn.classList.toggle('active', state.tags.has(btn.dataset.tag!));
     });
-    document.querySelectorAll<HTMLElement>('.group-summary').forEach(summary => {
-      summary.classList.toggle('active-group', summary.dataset.category === state.category);
+    document.querySelectorAll<HTMLElement>('.group-summary[data-tag]').forEach(summary => {
+      summary.classList.toggle('active-group', state.tags.has(summary.dataset.tag!));
     });
   }
 
@@ -151,10 +141,9 @@ const sortedGroups = [
       const totalTime = parseInt(row.dataset.totalTime ?? '0');
 
       const ok =
-        (!q || row.dataset.title!.includes(q) || row.dataset.ingredients!.includes(q)) &&
+        (!q || row.dataset.search!.includes(q)) &&
         (!state.effort || row.dataset.effort === state.effort) &&
         (!state.time || (totalTime > 0 && totalTime <= state.time)) &&
-        (!state.category || row.dataset.category === state.category) &&
         [...state.tags].every(t => tags.includes(t));
 
       row.hidden = !ok;
@@ -205,16 +194,17 @@ const sortedGroups = [
     });
   });
 
-  // Sidebar group click filters by category; <details> still toggles.
-  document.querySelectorAll<HTMLElement>('.group-summary').forEach(summary => {
+  // Sidebar category click toggles its tag filter; <details> still toggles.
+  document.querySelectorAll<HTMLElement>('.group-summary[data-tag]').forEach(summary => {
     summary.addEventListener('click', () => {
-      state.category = state.category === summary.dataset.category ? '' : summary.dataset.category!;
+      const tag = summary.dataset.tag!;
+      state.tags.has(tag) ? state.tags.delete(tag) : state.tags.add(tag);
       update();
     });
   });
 
   document.getElementById('clear-filters')?.addEventListener('click', () => {
-    Object.assign(state, { q: '', effort: '', time: 0, category: '', tags: new Set() });
+    Object.assign(state, { q: '', effort: '', time: 0, tags: new Set() });
     update();
   });
 

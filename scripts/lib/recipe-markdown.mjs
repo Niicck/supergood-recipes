@@ -44,7 +44,6 @@ export function toMarkdown(recipe) {
     frontmatter({
       title: recipe.title,
       description: recipe.description,
-      category: recipe.category,
       tags: recipe.tags,
       effort: recipe.effort,
       prep_time: recipe.prep_time,
