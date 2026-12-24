@@ -1,6 +1,5 @@
 ---
 title: Mediterranean Lasagna
-category: Mains
 tags: [Dinner, Pasta, Vegetarian, Meal Prep, Needs Review]
 effort: medium
 prep_time: 30

@@ -1,7 +1,6 @@
 ---
 title: Colombian Chicken Bowl
-category: Mains
-tags: [Dinner, Chicken, Meal Prep, Needs Review]
+tags: [Chicken, Rice, Dinner, Meal Prep, Needs Review]
 effort: medium
 prep_time: 20
 cook_time: 30

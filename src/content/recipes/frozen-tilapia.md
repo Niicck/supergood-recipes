@@ -1,6 +1,5 @@
 ---
 title: Frozen Tilapia
-category: Mains
 tags: [Dinner, Seafood, Easy, Needs Review]
 effort: easy
 prep_time: 5
@@ -9,6 +8,7 @@ servings: 2
 servings_unit: fillets
 source_name: wikihow.com
 source_url: "https://www.wikihow.com/Bake-Frozen-Tilapia"
+image: "https://www.wikihow.com/images/thumb/a/a1/Bake-Frozen-Tilapia-Step-17-Version-2.jpg/aid9590858-v4-1200px-Bake-Frozen-Tilapia-Step-17-Version-2.jpg"
 ---
 
 ## Ingredients

@@ -1,13 +1,14 @@
 ---
 title: Lentil Curry
-category: Mains
-tags: [Dinner, Soup, Vegetarian, Vegan, Meal Prep, Needs Review]
+description: "red lentils w/ red curry paste"
+tags: [Lentils, Vegetarian, Vegan, Instant Pot]
 effort: easy
 prep_time: 15
 cook_time: 25
 servings: 6
 source_name: pinchofyum.com
 source_url: "https://pinchofyum.com/instant-pot-red-curry-lentils"
+image: "https://pinchofyum.com/tachyon/Instant-Pot-Red-Curry-Lentils-Square.jpg"
 ---
 
 ## Ingredients
@@ -18,18 +19,18 @@ source_url: "https://pinchofyum.com/instant-pot-red-curry-lentils"
 - 1 eggplant
 - 3 tbsp red curry paste
 - 14 oz canned tomato sauce
-- Coconut milk (don't use entire can)
+- Coconut milk (don't use entire can, or use lite)
 
 ### Spices
 
-- 2 tsp garam masala
-- 2 tsp curry powder
-- 1 tsp turmeric
+- 4 tsp garam masala
+- 4 tsp curry powder
+- 2 tsp turmeric
 
 ## Instructions
 
 1. Sauté veggies beforehand.
-2. Add everything. Double the spices from the original recipe.
+2. Add everything.
 3. Cook 15 minutes on High.
 4. Natural release 10 minutes.
 

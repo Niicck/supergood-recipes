@@ -1,7 +1,6 @@
 ---
 title: Christmas Eggplant and Barley
-category: Mains
-tags: [Dinner, Vegetarian, Needs Review]
+tags: [Veggies, Dinner, Vegetarian, Needs Review]
 ---
 
 ## Notes

@@ -1,7 +1,6 @@
 ---
 title: Chicken Tacos
-category: Mains
-tags: [Dinner, Chicken, Easy, Needs Review]
+tags: [Chicken, Dinner, Easy, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 15

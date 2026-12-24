@@ -1,13 +1,13 @@
 ---
 title: Honey Mustard Chicken
-category: Mains
-tags: [Dinner, Chicken, Easy, Needs Review]
+tags: [Chicken, Dinner, Easy, Needs Review]
 effort: easy
 prep_time: 35
 cook_time: 18
 servings: 4
 source_name: thepioneerwoman.com
 source_url: "https://www.thepioneerwoman.com/food-cooking/recipes/a45988722/honey-mustard-chicken-recipe/"
+image: "https://hips.hearstapps.com/hmg-prod/images/honey-mustard-chicken-recipe-2-6596f0e26fbe5.jpg?crop=0.502xw:1.00xh;0.250xw,0&resize=1200:*"
 ---
 
 ## Ingredients

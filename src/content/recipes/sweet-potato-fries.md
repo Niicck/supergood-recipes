@@ -1,13 +1,13 @@
 ---
 title: Sweet Potato Fries
-category: Sides
-tags: [Sides, Vegetarian, Vegan, Easy, Needs Review]
+tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
 effort: easy
 prep_time: 15
 cook_time: 18
 servings: 2
 source_name: skinnytaste.com
 source_url: "https://www.skinnytaste.com/crispy-air-fryer-sweet-potato-fries/"
+image: "https://www.skinnytaste.com/wp-content/uploads/2017/12/air-fryer-sweet-potato-fries-1-6.jpg"
 ---
 
 ## Ingredients

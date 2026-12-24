@@ -1,13 +1,13 @@
 ---
 title: Air Fryer Eggplant
-category: Sides
-tags: [Sides, Vegetarian, Vegan, Easy, Needs Review]
+tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 15
 servings: 2
 source_name: pinkwhen.com
 source_url: "https://www.pinkwhen.com/air-fryer-eggplant/"
+image: "https://www.pinkwhen.com/wp-content/uploads/2021/11/Air-Fryer-Eggplant-copy-8.jpeg"
 ---
 
 ## Ingredients

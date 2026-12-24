@@ -1,7 +1,6 @@
 ---
 title: Minestrone
-category: Mains
-tags: [Dinner, Soup, Vegetarian, Meal Prep, Needs Review]
+tags: [Veggies, Dinner, Soup, Vegetarian, Meal Prep, Needs Review]
 effort: easy
 prep_time: 15
 cook_time: 35

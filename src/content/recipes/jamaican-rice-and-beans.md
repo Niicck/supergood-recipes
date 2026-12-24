@@ -1,7 +1,6 @@
 ---
 title: Jamaican Rice and Beans
-category: Sides
-tags: [Dinner, Sides, Carbs, Easy, Needs Review]
+tags: [Rice, Beans, Dinner, Sides, Carbs, Easy, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 25

@@ -1,7 +1,6 @@
 ---
 title: Risotto
-category: Mains
-tags: [Dinner, Vegetarian, Carbs, Easy, Needs Review]
+tags: [Rice, Dinner, Vegetarian, Carbs, Easy, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 20

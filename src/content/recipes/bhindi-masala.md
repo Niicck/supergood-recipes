@@ -1,7 +1,6 @@
 ---
 title: Bhindi Masala
-category: Sides
-tags: [Dinner, Sides, Vegetarian, Vegan, Easy, Needs Review]
+tags: [Veggies, Dinner, Sides, Vegetarian, Vegan, Easy, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 25

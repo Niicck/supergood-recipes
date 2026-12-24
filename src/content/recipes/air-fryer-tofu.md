@@ -1,9 +1,9 @@
 ---
 title: Air Fryer Tofu
-category: Sides
-tags: [Sides, Vegetarian, Vegan, Needs Review]
+tags: [Vegan Mains, Sides, Vegetarian, Vegan, Needs Review]
 source_name: pinchofyum.com
 source_url: "https://pinchofyum.com/ridiculously-good-air-fryer-tofu"
+image: "https://pinchofyum.com/tachyon/Crispy-Air-Fryer-Tofu-Square.jpg"
 ---
 
 ## Notes

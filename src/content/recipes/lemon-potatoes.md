@@ -1,9 +1,9 @@
 ---
 title: Lemon Potatoes
-category: Sides
-tags: [Sides, Vegetarian, Easy, Needs Review]
+tags: [Veggies, Sides, Vegetarian, Easy, Needs Review]
 source_name: natashaskitchen.com
 source_url: "https://natashaskitchen.com/greek-lemon-potatoes/"
+image: "https://natashaskitchen.com/wp-content/uploads/2023/06/Greek-Lemon-Potatoes-SQ.jpg"
 ---
 
 ## Notes

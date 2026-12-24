@@ -1,6 +1,5 @@
 ---
 title: Walnut Bars
-category: Snacks
 tags: [Snack, Dessert, Needs Review]
 source_name: elanaspantry.com
 source_url: "https://elanaspantry.com/date-walnut-bars/"

@@ -1,6 +1,5 @@
 ---
 title: Egg Bake
-category: Breakfast
 tags: [Breakfast, Meal Prep, Easy, Needs Review]
 effort: easy
 prep_time: 10

@@ -1,11 +1,11 @@
 ---
 title: Air Fryer Whole Chicken
-category: Mains
-tags: [Dinner, Chicken, Needs Review]
+tags: [Chicken, Air Fryer]
 cook_time: 60
 servings: 4
 source_name: recipeteacher.com
 source_url: "https://recipeteacher.com/best-damn-air-fryer-whole-chicken/"
+image: "https://recipeteacher.com/wp-content/uploads/2020/10/best-damn-air-fryer-whole-chicken-feature-recipeteacher.jpg"
 ---
 
 ## Ingredients

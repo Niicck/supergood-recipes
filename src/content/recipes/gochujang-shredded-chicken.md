@@ -1,13 +1,13 @@
 ---
 title: Gochujang Shredded Chicken
-category: Mains
-tags: [Dinner, Chicken, Meal Prep, Easy, Needs Review]
+tags: [Chicken, Dinner, Meal Prep, Easy, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 35
 servings: 4
 source_name: thecandidcooks.com
 source_url: "https://www.thecandidcooks.com/korean-inspired-slow-cooker-gochujang-chicken/"
+image: "https://www.thecandidcooks.com/wp-content/uploads/2024/05/korean-crockpot-gochujang-chicken-v2.jpg"
 ---
 
 ## Ingredients

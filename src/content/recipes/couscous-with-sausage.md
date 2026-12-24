@@ -1,7 +1,6 @@
 ---
 title: Couscous with Sausage
-category: Mains
-tags: [Dinner, Needs Review]
+tags: [Meat, Dinner, Needs Review]
 ---
 
 ## Ingredients

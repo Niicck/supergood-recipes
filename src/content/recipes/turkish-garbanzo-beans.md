@@ -1,7 +1,6 @@
 ---
 title: Turkish Garbanzo Beans
-category: Salads
-tags: [Sides, Salad, Vegetarian, Vegan, Needs Review]
+tags: [Beans, Sides, Salad, Vegetarian, Vegan, Needs Review]
 ---
 
 ## Ingredients

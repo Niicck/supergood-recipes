@@ -1,12 +1,12 @@
 ---
 title: Barley Risotto
-category: Mains
-tags: [Dinner, Vegetarian, Vegan, Carbs, Needs Review]
+tags: [Vegan Mains, Dinner, Vegetarian, Vegan, Carbs, Needs Review]
 prep_time: 10
 cook_time: 30
 servings: 4
 source_name: veganbell.com
 source_url: "https://veganbell.com/recipes/mushroom-barley-risotto/"
+image: "https://veganbell.com/cdn-cgi/image/width=1200,height=1200,fit=cover,quality=85,format=auto,onerror=redirect/media/6c5f5e6a17f577332aae6d22/mushroom-barley-risotto.jpg"
 ---
 
 ## Ingredients

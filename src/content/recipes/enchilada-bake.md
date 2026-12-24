@@ -1,7 +1,6 @@
 ---
 title: Enchilada Bake
-category: Mains
-tags: [Dinner, Chicken, Meal Prep, Easy, Needs Review]
+tags: [Chicken, Dinner, Meal Prep, Easy, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 30

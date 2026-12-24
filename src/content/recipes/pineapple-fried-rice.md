@@ -1,7 +1,6 @@
 ---
 title: Pineapple Fried Rice
-category: Mains
-tags: [Dinner, Chicken, Carbs, Needs Review]
+tags: [Chicken, Rice, Dinner, Carbs, Needs Review]
 source_name: cookieandkate.com
 source_url: "https://cookieandkate.com/thai-pineapple-fried-rice-recipe/"
 ---

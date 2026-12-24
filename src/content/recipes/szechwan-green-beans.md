@@ -1,13 +1,13 @@
 ---
 title: Szechwan Green Beans
-category: Sides
-tags: [Sides, Vegetarian, Vegan, Easy, Needs Review]
+tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 10
 servings: 2
 source_name: allrecipes.com
 source_url: "https://www.allrecipes.com/recipe/247349/spicy-szechuan-green-beans/"
+image: "https://www.allrecipes.com/thmb/uHaMkaUzWwoWVVaWG53alXlocCE=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/3644857-72234b87ab604a26bf4f19e929160691.jpg"
 ---
 
 ## Ingredients

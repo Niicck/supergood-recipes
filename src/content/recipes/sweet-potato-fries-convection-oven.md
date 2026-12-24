@@ -1,14 +1,14 @@
 ---
 title: "Sweet Potato Fries (Convection Oven)"
 description:
-category:
-tags: []
+tags: [Veggies]
 effort:            # easy | medium | hard
 prep_time:         # minutes
 cook_time: 40      # minutes
 servings:
 source_name: daringgourmet.com
 source_url: https://www.daringgourmet.com/sweet-potato-fries
+image: "https://www.daringgourmet.com/wp-content/uploads/2022/09/Sweet-Potato-Fries-5.jpg"
 draft: true        # remove once it's ready to show
 ---
 

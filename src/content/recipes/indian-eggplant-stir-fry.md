@@ -1,12 +1,12 @@
 ---
 title: Indian Eggplant Stir Fry
-category: Sides
-tags: [Dinner, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Dinner, Sides, Vegetarian, Vegan, Needs Review]
 prep_time: 35
 cook_time: 15
 servings: 2
 source_name: indianhealthyrecipes.com
 source_url: "https://www.indianhealthyrecipes.com/brinjal-fry-vankaya-vepudu/"
+image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2012/12/brinjal-fry-recipe.jpg"
 ---
 
 ## Ingredients

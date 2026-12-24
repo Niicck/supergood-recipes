@@ -1,7 +1,6 @@
 ---
 title: Summer Salad
-category: Salads
-tags: [Lunch, Salad, Chicken, Needs Review]
+tags: [Chicken, Lunch, Salad, Needs Review]
 ---
 
 ## Ingredients
