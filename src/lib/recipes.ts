@@ -3,7 +3,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Recipe = CollectionEntry<'recipes'>;
 
 export async function getRecipes(): Promise<Recipe[]> {
-  const recipes = await getCollection('recipes', ({ data }) => !data.draft);
+  // Drafts show on the dev server so they can be previewed while writing.
+  const recipes = await getCollection('recipes', ({ data }) => !data.draft || import.meta.env.DEV);
   return recipes.sort((a, b) => a.data.title.localeCompare(b.data.title));
 }
 

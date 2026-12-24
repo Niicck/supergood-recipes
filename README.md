@@ -11,7 +11,15 @@ npm run dev        # http://localhost:4321
 
 ## Adding a recipe
 
-Copy an existing file in `src/content/recipes/` or import one from a URL:
+Start a blank one:
+
+```sh
+npm run new -- "Chicken Tikka Masala"
+```
+
+That writes `src/content/recipes/chicken-tikka-masala.md` with every field and section stubbed out and `draft: true`. Drafts show on the dev server but not on the live site, so delete the `draft` line when it's ready. Fields left blank are ignored.
+
+Or import one from a URL:
 
 ```sh
 npm run import -- https://example.com/some-recipe
@@ -37,7 +45,7 @@ servings_unit: bowls     # optional, defaults to "servings"
 source_name: example.com
 source_url: https://example.com/minestrone
 image: https://example.com/minestrone.jpg
-draft: true              # optional, hides the recipe
+draft: true              # optional, hides the recipe from the live site
 ---
 
 ## Ingredients
@@ -74,6 +82,7 @@ Recipes converted from the old database and anything brought in with `npm run im
 | `npm run dev`            | Dev server at `localhost:4321` with live reload        |
 | `npm run build`          | Builds the static site into `dist/`                    |
 | `npm run preview`        | Serves `dist/` locally                                 |
+| `npm run new -- "<title>"` | Creates a blank draft recipe file                    |
 | `npm run import -- <url>`| Scrapes a recipe page into a new markdown file         |
 | `npm run deploy`         | Builds and deploys to Cloudflare (needs `npx wrangler login`) |
 
@@ -91,6 +100,7 @@ src/
   lib/rehype-recipe-sections.mjs  wraps each ## section so pages can lay them out
   styles/                   global CSS and themes (default, dark, halloween, web1, 1993)
 scripts/
+  new-recipe.mjs            blank recipe
   import-recipe.mjs         URL import
   lib/recipe-markdown.mjs   renders a recipe as markdown
 public/
