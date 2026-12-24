@@ -1,4 +1,4 @@
-/* 1993: no CSS yet. Browser defaults, no layout, everything in one long column.
+/* Zeroscaped: browser defaults, plus just enough spacing and old-school tables to be usable.
    The site header and theme switcher keep their normal layout in every theme. */
 :root[data-theme="1993"] {
   --color-bg: #ffffff;
@@ -26,7 +26,7 @@
   .recipe-body [data-section="instructions"] ol > li::before,
   .row-title::after { content: none; }
 
-  /* No layout: every container is just a block in the page flow. */
+  /* Containers start as plain blocks in the page flow; the layout below adds spacing and tables. */
   .site-main { padding: 8px !important; }
 
   :is(.site-main, .index, .category-grid, .list-header, .filters-panel, .filter-row,
@@ -58,8 +58,7 @@
   /* No tabs in 1993, and the category blocks are just a row of plain buttons. */
   .tab-bar { display: none !important; }
   .index :is(.category-block, .filters-toggle, .category-label, .category-name, .category-count, .category-emoji) { all: revert; }
-  .index .category-block { margin: 0 0.25em 0.25em 0; }
-  .index .search-input { width: 30em; }
+  .index .search-input { width: 30em; max-width: 100%; }
 
   /* Bare minimum so words don't run together and filters show they're on. */
   :is(.recipe-tags, .filter-row) > :not(.site-header *) { margin-right: 0.25em; }
@@ -67,4 +66,87 @@
   .category-count::before { content: " ("; }
   .category-count::after { content: ")"; }
   :is(.tag-filter, .category-block).active { font-weight: bold; }
+
+  /* Layout: spacing and HTML-table looks, prefixed with .site-main to outrank the reverts above. */
+  .site-main { padding: 8px 8px 48px !important; }
+
+  /* Same centered columns as the other themes. */
+  .site-main { max-width: 1200px; margin: 0 auto; }
+  .site-main .index { max-width: 760px; margin: 0 auto; }
+  .site-main .recipe-detail { max-width: 960px; margin: 0 auto; }
+
+  /* No emoji in 1993: category buttons go plain, and recipes without a photo get a text file icon. */
+  .site-main .category-emoji { display: none; }
+  .site-main .row-thumb-emoji {
+    display: block;
+    width: 26px;
+    height: 32px;
+    margin: auto;
+    font-size: 0;
+    background: url(/zeroscaped/text-file.png) no-repeat center / 26px 32px;
+    image-rendering: pixelated;
+  }
+
+  /* The border=1 table look: an outset frame around inset cells. */
+  .site-main :is(.recipes-list, .recipe-meta-row) {
+    display: table;
+    border: 1px outset #999;
+    border-spacing: 2px;
+    margin: 12px 0;
+    padding: 0;
+  }
+  .site-main .recipes-list > .recipe-row,
+  .site-main .recipe-meta-row > .meta-item { display: table-row; }
+  .site-main .recipes-list > .recipe-row[hidden] { display: none; }
+  .site-main .recipe-row > :is(.row-thumb, .stars),
+  .site-main .recipe-row .row-main > *,
+  .site-main .meta-item > * {
+    display: table-cell;
+    border: 1px inset #999;
+    padding: 4px 8px;
+    vertical-align: middle;
+  }
+  .site-main .recipe-row .row-main { display: contents; }
+  /* An empty cell where a recipe has no details, so the table has no holes. */
+  .site-main .recipe-row .row-main:not(:has(.row-details))::after {
+    content: "";
+    display: table-cell;
+    border: 1px inset #999;
+  }
+
+  /* Home */
+  .site-main .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+
+  /* Categories: a grid that reflows to the width, drawn like a border=1 table of buttons. */
+  .site-main .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+    gap: 10px;
+    padding: 6px;
+    margin: 12px 0;
+    border: 1px outset #999;
+  }
+  .site-main .category-block {
+    margin: 0;
+    width: 100%;
+    outline: 1px inset #999;
+    outline-offset: 3px;
+  }
+  .site-main .list-header { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin: 20px 0 8px; }
+  .site-main .results-count { margin: 0; }
+  .site-main .recipe-row .row-thumb { width: 48px; min-width: 48px; height: 48px; padding: 2px; }
+  .site-main .recipe-row .row-details { white-space: nowrap; }
+
+  /* Recipe page */
+  .site-main .hero-image-wrap { max-width: 480px; margin: 8px 0; }
+  .site-main .hero-image { width: 100%; height: auto; }
+  .site-main .meta-label::after { content: none; }
+  .site-main .meta-label { font-weight: bold; }
+  .site-main .recipe-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0; }
+  .site-main .recipe-source { display: block; margin: 12px 0; }
+  .site-main .recipe-footer { margin-top: 32px; }
+
+  @media print {
+    .site-footer { display: none; }
+  }
 }

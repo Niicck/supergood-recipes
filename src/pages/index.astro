@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import RecipeRow from '../components/RecipeRow.astro';
 import Sun from '../components/Sun.astro';
-import LavaPalettePicker from '../components/LavaPalettePicker.astro';
 import WelcomeTitle from '../components/WelcomeTitle.astro';
 import { CATEGORIES, CATEGORY_TAGS, MISC_CATEGORY, getRecipes, primaryCategory, tagSlug } from '../lib/recipes';
 
@@ -30,7 +29,6 @@ const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
       <span class="title-to">to my</span>{' '}
       <span class="title-site">supergood<Sun class="title-sun" />site</span>
     </h1>
-    <LavaPalettePicker />
     <p class="intro">
       this is nick's meal prep website.<br />
       you can use it too.

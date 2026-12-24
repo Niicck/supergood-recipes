@@ -31,8 +31,6 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
       try {
         const t = localStorage.getItem('sg-theme') || 'default';
         document.documentElement.setAttribute('data-theme', t);
-        const lava = localStorage.getItem('sg-lava-palette');
-        if (lava) document.documentElement.setAttribute('data-lava-palette', lava);
       } catch {}
     </script>
   </head>
