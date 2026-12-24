@@ -84,8 +84,8 @@
   }
   .search-input:focus { border: var(--bevel-in); box-shadow: none; outline: 1px dotted #000; }
 
-  /* Deep orange: goldenrod disappears on the gray. */
-  .sun { fill: #cc3300; }
+  /* Dark goldenrod: plain goldenrod disappears on the gray. */
+  .sun { fill: #b8860b; }
 
   /* Index */
   .title-welcome { display: none; }

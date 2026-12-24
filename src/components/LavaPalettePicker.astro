@@ -1,0 +1,71 @@
+---
+/** Buttons for trying WELCOME lava palettes (supergood theme only); palettes live in themes/default.css. */
+const palettes = [
+  { id: 'kool-aid', label: 'Kool-Aid', swatch: ['#e2569a', '#ef7d2a', '#3561b5', '#2e8b4a'] },
+  { id: 'heavy', label: 'Heavy', swatch: ['#6e1d3f', '#2d4560', '#2e4a33', '#d9a12b'] },
+  { id: 'plum', label: 'Plum', swatch: ['#f14b7d', '#af01a2', '#400c0c', '#f2c14e'] },
+];
+---
+
+<div class="lava-palettes" role="group" aria-label="Lava colors">
+  {palettes.map(p => (
+    <button type="button" class="lava-palette" data-palette={p.id} aria-pressed="false">
+      <span class="lava-swatch" style={`background: linear-gradient(135deg in oklch, ${p.swatch.join(', ')})`} />
+      {p.label}
+    </button>
+  ))}
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.lava-palette');
+
+  function show(palette: string) {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.palette === palette)));
+  }
+
+  show(root.dataset.lavaPalette ?? 'kool-aid');
+  buttons.forEach(button =>
+    button.addEventListener('click', () => {
+      const palette = button.dataset.palette!;
+      root.dataset.lavaPalette = palette;
+      localStorage.setItem('sg-lava-palette', palette);
+      show(palette);
+    }),
+  );
+</script>
+
+<style>
+  .lava-palettes {
+    display: none;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: -1.75rem 0 2rem;
+  }
+
+  :global(:root[data-theme='default']) .lava-palettes { display: flex; }
+
+  .lava-palette {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .lava-palette[aria-pressed='true'] {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .lava-swatch {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+  }
+</style>

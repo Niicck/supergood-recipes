@@ -1,0 +1,43 @@
+/* Defaults at zero specificity, so any :root or element rule overrides them. */
+:where(:root) {
+  --lava-liquid-1: #001a33;
+  --lava-liquid-2: #001a33;
+  --lava-liquid-3: #001a33;
+  --lava-liquid-4: #001a33;
+  --lava-blob-1: #00e5ff;
+  --lava-blob-2: #00e5ff;
+  --lava-blob-3: #00e5ff;
+  --lava-blob-4: #00e5ff;
+  --lava-glow: var(--lava-blob-1);
+  /* Liquid gradient direction, as in linear-gradient(). */
+  --lava-angle: 135deg;
+}
+
+[data-lava-lamp] {
+  /* Taps spawn bubbles; vertical swipes still scroll the page on touch screens. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Before the script runs, show the shapes in the liquid color. */
+[data-lava-lamp]:not(.lava-ready) [data-lava-shape] {
+  fill: var(--lava-liquid-2);
+}
+
+.lava-glow {
+  fill: var(--lava-glow);
+  opacity: 0.18;
+  filter: blur(12px);
+}
+
+/* Fallback; the script sets each blob's live color. */
+.lava-blob {
+  fill: var(--lava-blob-1);
+}
+
+@supports not (color: color-mix(in oklch, red, blue)) {
+  .lava-liquid-gradient stop {
+    stop-color: var(--lava-liquid-2) !important;
+  }
+}

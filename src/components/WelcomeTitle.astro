@@ -1,14 +1,5 @@
 ---
-/**
- * The home page "WELCOME", from outlines made by `npm run build-title`.
- *
- * Layers, each a styling/scripting hook:
- *   .welcome-fill     everything inside the letters (clipped to the word)
- *   .welcome-liquid   background of the lava (fill: --lava-liquid)
- *   .welcome-glow     soft light behind the blobs
- *   .welcome-blobs    goo-filtered group the LavaLamp script fills with .welcome-blob circles
- *   .welcome-outline  the word's outline on top, unfilled by default
- */
+/** The home page "WELCOME", from outlines made by `npm run build-title`, filled with a lava lamp. */
 import title from '../generated/welcome-title.json';
 
 const variants = Object.entries(title.variants);
@@ -16,41 +7,23 @@ const variants = Object.entries(title.variants);
 
 <span class="title-welcome">
   <span class="welcome-text">Welcome</span>
-  {variants.map(([name, v]) => {
-    const [, , w, h] = v.viewBox;
-    return (
-      <svg
-        class={`welcome-svg welcome-svg--${name}`}
-        viewBox={v.viewBox.join(' ')}
-        role="img"
-        aria-label="Welcome"
-        data-lava-lamp
-      >
-        <defs>
-          <clipPath id={`welcome-clip-${name}`}>
-            <path d={v.d} />
-          </clipPath>
-          {/* Blur then sharpen the alpha: nearby circles melt into one blob. */}
-          <filter id={`welcome-goo-${name}`} filterUnits="userSpaceOnUse" x={-20} y={-20} width={w + 40} height={h + 40}>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur" />
-            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
-          </filter>
-        </defs>
-        <g class="welcome-fill" clip-path={`url(#welcome-clip-${name})`}>
-          <rect class="welcome-liquid" width={w} height={h} />
-          <ellipse class="welcome-glow" cx={w / 2} cy={h * 0.45} rx={w * 0.45} ry={h * 0.5} />
-          <g class="welcome-blobs" filter={`url(#welcome-goo-${name})`} />
-        </g>
-        <path class="welcome-outline" d={v.d} />
-      </svg>
-    );
-  })}
+  {variants.map(([name, v]) => (
+    <svg
+      class={`welcome-svg welcome-svg--${name}`}
+      viewBox={v.viewBox.join(' ')}
+      role="img"
+      aria-label="Welcome"
+      data-lava-lamp
+    >
+      <path data-lava-shape d={v.d} />
+    </svg>
+  ))}
 </span>
 
 <script>
   import { LavaLamp } from '../lib/lava-lamp';
 
-  document.querySelectorAll<SVGSVGElement>('svg[data-lava-lamp]').forEach(svg => new LavaLamp(svg));
+  LavaLamp.mountAll();
 </script>
 
 <style>
@@ -67,10 +40,6 @@ const variants = Object.entries(title.variants);
     width: 100%;
     height: auto;
     overflow: visible;
-    cursor: crosshair;
-    /* Taps spawn bubbles; vertical swipes still scroll the page on phones. */
-    touch-action: pan-y;
-    user-select: none;
   }
 
   .welcome-svg--mobile { display: none; }
@@ -79,9 +48,4 @@ const variants = Object.entries(title.variants);
     .welcome-svg--desktop { display: none; }
     .welcome-svg--mobile { display: block; }
   }
-
-  .welcome-liquid { fill: var(--lava-liquid); }
-  .welcome-glow { fill: var(--lava-blob); opacity: 0.18; filter: blur(12px); }
-  .welcome-blobs :global(.welcome-blob) { fill: var(--lava-blob); }
-  .welcome-outline { fill: none; pointer-events: none; }
 </style>
