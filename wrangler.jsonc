@@ -4,7 +4,8 @@
 	"compatibility_date": "2026-08-28",
 	"main": "./worker/index.mjs",
 	"routes": [
-		{ "pattern": "supergood.site", "custom_domain": true },
+		// A route, since a custom domain can't be added while the domain has its own DNS record. That record must stay proxied.
+		{ "pattern": "supergood.site/*", "zone_name": "supergood.site" },
 		// The old address; worker/index.mjs redirects it.
 		{ "pattern": "recipes.supergood.site", "custom_domain": true }
 	],
