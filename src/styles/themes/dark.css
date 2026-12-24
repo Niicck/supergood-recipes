@@ -1,4 +1,5 @@
 :root[data-theme="dark"] {
+  --lava-liquid: #0f3256;
   --color-bg: #18181a;
   --color-surface: #232326;
   --color-border: #38383d;

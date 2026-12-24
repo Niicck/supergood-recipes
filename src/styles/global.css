@@ -19,6 +19,9 @@
   --font-serif: "Lora", ui-serif, Georgia, serif;
   --font-heading: var(--font-serif);
   --heading-case: none;
+  /* Lava lamp in the home page WELCOME. */
+  --lava-liquid: #001a33;
+  --lava-blob: #00e5ff;
 }
 
 body {

@@ -52,8 +52,8 @@
   .recipe-body [data-section="notes"] { border: none; padding: 0; }
 
   /* The title page is plain browser text in 1993. */
-  .title-page :is(.title-welcome, .welcome-top, .title-to, .title-site) { all: revert; }
-  .title-page .welcome-bottom { display: none; }
+  .title-page :is(.title-welcome, .welcome-text, .title-to, .title-site) { all: revert; }
+  .title-page .welcome-svg { display: none; }
 
   /* No tabs in 1993, and the category blocks are just a row of plain buttons. */
   .tab-bar { display: none !important; }

@@ -1,4 +1,6 @@
 :root[data-theme="halloween"] {
+  --lava-liquid: #2a0b3d;
+  --lava-blob: #c96a2b;
   --color-bg: #0d0d0d;
   --color-surface: #1a1208;
   --color-border: #3d2800;

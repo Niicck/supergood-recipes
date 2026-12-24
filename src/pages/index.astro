@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import RecipeRow from '../components/RecipeRow.astro';
 import Sun from '../components/Sun.astro';
-import '@fontsource/danfo/400.css';
+import WelcomeTitle from '../components/WelcomeTitle.astro';
 import { CATEGORIES, CATEGORY_TAGS, MISC_CATEGORY, getRecipes, primaryCategory, tagSlug } from '../lib/recipes';
 
 // Highest rated first; unrated recipes follow, alphabetically like the rest.
@@ -24,10 +24,7 @@ const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
 <Base title="Home" bareHeader>
   <div class="index">
     <h1 class="title-page">
-      <span class="title-welcome">
-        <span class="welcome-top">Welcome</span>
-        <span class="welcome-bottom" aria-hidden="true">Welcome</span>
-      </span>
+      <WelcomeTitle />
       <img class="title-welcome-art" src="/title/welcome.png" alt="Welcome" width="665" height="213" />{' '}
       <span class="title-to">to my</span>{' '}
       <span class="title-site">supergood<Sun class="title-sun" />site</span>
@@ -273,37 +270,6 @@ const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
     margin: 1rem 0 2.5rem;
     text-align: center;
     font-weight: normal;
-  }
-
-  .title-welcome {
-    font-family: 'Danfo', var(--font-heading);
-    font-size: clamp(3rem, 19vw, 14rem);
-    font-weight: 400;
-    line-height: 0.95;
-    white-space: nowrap;
-    text-transform: uppercase;
-    color: var(--color-text);
-
-    /* Drawn twice: the top copy shows the letters above --cut as-is, the bottom copy shows the rest
-       stretched by --stretch from the cut line down, so the halves meet seamlessly. */
-    --cut: 55%;
-    --stretch: 2.6;
-    position: relative;
-    display: block;
-    margin: 0.1em 0 calc((var(--stretch) - 1) * (100% - var(--cut)) / 100% * 0.95em);
-  }
-
-  .welcome-top {
-    display: block;
-    clip-path: inset(-50% -10% calc(100% - var(--cut)) -10%);
-  }
-
-  .welcome-bottom {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(var(--cut) -10% -50% -10%);
-    transform-origin: 50% var(--cut);
-    transform: scaleY(var(--stretch));
   }
 
   /* WordArt version, shown instead by the Web 1.0 theme. */

@@ -11,12 +11,12 @@
     "preview": "astro preview",
     "astro": "astro",
     "new": "node scripts/new-recipe.mjs",
+    "build-title": "node scripts/build-title.mjs",
     "import": "node scripts/import-recipe.mjs",
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.4",
-    "@fontsource/danfo": "^5.3.1",
     "@fontsource/josefin-sans": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.2.9",
@@ -25,5 +25,9 @@
   },
   "allowScripts": {
     "esbuild": true
+  },
+  "devDependencies": {
+    "@fontsource/danfo": "^5.3.1",
+    "opentype.js": "^2.0.2"
   }
 }
