@@ -1,6 +1,8 @@
 ---
 title: Egg Bake
-tags: [Breakfast, Meal Prep, Easy, Needs Review]
+emoji: 🍳
+rating:
+tags: [Breakfast, Meal Prep, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 50

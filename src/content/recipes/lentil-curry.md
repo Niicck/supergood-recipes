@@ -1,5 +1,7 @@
 ---
 title: Lentil Curry
+emoji: 🍛
+rating:
 description: "red lentils w/ red curry paste"
 tags: [Lentils, Vegetarian, Vegan, Instant Pot]
 effort: easy

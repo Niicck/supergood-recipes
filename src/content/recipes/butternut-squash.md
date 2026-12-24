@@ -1,6 +1,8 @@
 ---
 title: Butternut Squash
-tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
+emoji: 🎃
+rating:
+tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
 cook_time: 70
 servings: 4
 source_name: marthastewart.com

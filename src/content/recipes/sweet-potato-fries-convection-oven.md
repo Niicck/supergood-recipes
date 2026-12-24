@@ -1,5 +1,7 @@
 ---
 title: "Sweet Potato Fries (Convection Oven)"
+emoji: 🍠
+rating:
 description:
 tags: [Veggies]
 effort:            # easy | medium | hard

@@ -1,6 +1,8 @@
 ---
 title: Summer Salad
-tags: [Chicken, Lunch, Salad, Needs Review]
+emoji: 🥒
+rating:
+tags: [Chicken, Salad, Needs Review]
 ---
 
 ## Ingredients

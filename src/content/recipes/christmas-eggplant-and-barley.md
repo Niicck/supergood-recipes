@@ -1,6 +1,8 @@
 ---
 title: Christmas Eggplant and Barley
-tags: [Veggies, Dinner, Vegetarian, Needs Review]
+emoji: 🎄
+rating:
+tags: [Veggies, Vegetarian, Needs Review]
 ---
 
 ## Notes

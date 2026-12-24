@@ -1,5 +1,7 @@
 ---
 title: Air Fryer Whole Chicken
+emoji: 🐔
+rating:
 tags: [Chicken, Air Fryer]
 cook_time: 60
 servings: 4

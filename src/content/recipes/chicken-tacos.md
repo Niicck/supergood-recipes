@@ -1,6 +1,8 @@
 ---
 title: Chicken Tacos
-tags: [Chicken, Dinner, Easy, Needs Review]
+emoji: 🌮
+rating:
+tags: [Chicken, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 15

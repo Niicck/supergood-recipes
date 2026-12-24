@@ -1,6 +1,8 @@
 ---
 title: Slacker Bowl (Anasazi Beans)
-tags: [Beans, Dinner, Vegetarian, Vegan, Meal Prep, Easy, Needs Review]
+emoji: 🫘
+rating:
+tags: [Beans, Vegetarian, Vegan, Meal Prep, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 50

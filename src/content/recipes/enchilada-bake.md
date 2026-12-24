@@ -1,6 +1,8 @@
 ---
 title: Enchilada Bake
-tags: [Chicken, Dinner, Meal Prep, Easy, Needs Review]
+emoji: 🫔
+rating:
+tags: [Chicken, Meal Prep, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 30

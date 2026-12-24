@@ -1,6 +1,8 @@
 ---
 title: Frozen Tilapia
-tags: [Dinner, Seafood, Easy, Needs Review]
+emoji: 🐟
+rating:
+tags: [Seafood, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 22

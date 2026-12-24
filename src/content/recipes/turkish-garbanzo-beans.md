@@ -1,5 +1,7 @@
 ---
 title: Turkish Garbanzo Beans
+emoji: 🧆
+rating:
 tags: [Beans, Sides, Salad, Vegetarian, Vegan, Needs Review]
 ---
 

@@ -1,5 +1,7 @@
 ---
 title: Side Salad
+emoji: 🥗
+rating:
 tags: [Veggies, Sides, Salad, Vegetarian, Vegan, Needs Review]
 ---
 

@@ -1,6 +1,8 @@
 ---
 title: Honey Mustard Chicken
-tags: [Chicken, Dinner, Easy, Needs Review]
+emoji: 🍯
+rating:
+tags: [Chicken, Needs Review]
 effort: easy
 prep_time: 35
 cook_time: 18

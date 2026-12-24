@@ -1,6 +1,8 @@
 ---
 title: Gochujang Shredded Chicken
-tags: [Chicken, Dinner, Meal Prep, Easy, Needs Review]
+emoji: 🔥
+rating:
+tags: [Chicken, Meal Prep, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 35

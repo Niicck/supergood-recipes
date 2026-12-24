@@ -1,6 +1,8 @@
 ---
 title: Barley Risotto
-tags: [Vegan Mains, Dinner, Vegetarian, Vegan, Carbs, Needs Review]
+emoji: 🍄
+rating:
+tags: [Vegan Mains, Vegetarian, Vegan, Carbs, Needs Review]
 prep_time: 10
 cook_time: 30
 servings: 4

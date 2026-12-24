@@ -1,6 +1,8 @@
 ---
 title: Colombian Chicken Bowl
-tags: [Chicken, Rice, Dinner, Meal Prep, Needs Review]
+emoji: 🥣
+rating:
+tags: [Chicken, Carbs, Meal Prep, Needs Review]
 effort: medium
 prep_time: 20
 cook_time: 30

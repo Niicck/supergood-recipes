@@ -1,5 +1,7 @@
 ---
 title: Lentil Curry 2
+emoji: 🥥
+rating:
 description: "No curry paste; with coconut milk."
 tags: [Lentils, Vegetarian, Vegan, Instant Pot]
 prep_time: 10

@@ -1,6 +1,8 @@
 ---
 title: Mediterranean Lasagna
-tags: [Dinner, Pasta, Vegetarian, Meal Prep, Needs Review]
+emoji: 🧀
+rating:
+tags: [Pasta, Vegetarian, Meal Prep, Needs Review]
 effort: medium
 prep_time: 30
 cook_time: 45

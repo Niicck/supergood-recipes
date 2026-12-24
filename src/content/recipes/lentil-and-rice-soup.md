@@ -1,6 +1,8 @@
 ---
 title: Lentil and Rice Soup
-tags: [Lentils, Rice, Dinner, Soup, Vegetarian, Vegan, Meal Prep, Easy, Needs Review]
+emoji: 🍲
+rating:
+tags: [Lentils, Carbs, Soup, Vegetarian, Vegan, Meal Prep, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 15

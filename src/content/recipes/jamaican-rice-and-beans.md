@@ -1,6 +1,8 @@
 ---
 title: Jamaican Rice and Beans
-tags: [Rice, Beans, Dinner, Sides, Carbs, Easy, Needs Review]
+emoji: 🌴
+rating:
+tags: [Carbs, Beans, Sides, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 25

@@ -1,6 +1,8 @@
 ---
 title: Minestrone
-tags: [Veggies, Dinner, Soup, Vegetarian, Meal Prep, Needs Review]
+emoji: 🥣
+rating:
+tags: [Veggies, Soup, Vegetarian, Meal Prep, Needs Review]
 effort: easy
 prep_time: 15
 cook_time: 35

@@ -1,6 +1,8 @@
 ---
 title: Couscous with Sausage
-tags: [Meat, Dinner, Needs Review]
+emoji: 🌭
+rating:
+tags: [Meat, Needs Review]
 ---
 
 ## Ingredients

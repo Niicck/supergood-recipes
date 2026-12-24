@@ -1,6 +1,8 @@
 ---
 title: Risotto
-tags: [Rice, Dinner, Vegetarian, Carbs, Easy, Needs Review]
+emoji: 🍚
+rating:
+tags: [Carbs, Vegetarian, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 20

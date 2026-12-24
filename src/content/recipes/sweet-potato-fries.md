@@ -1,6 +1,8 @@
 ---
 title: Sweet Potato Fries
-tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
+emoji: 🍟
+rating:
+tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
 effort: easy
 prep_time: 15
 cook_time: 18

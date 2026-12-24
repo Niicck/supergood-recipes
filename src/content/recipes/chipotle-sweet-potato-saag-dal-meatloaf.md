@@ -1,6 +1,8 @@
 ---
 title: Chipotle Sweet Potato + Saag Dal + Meatloaf
-tags: [Dinner, Needs Review]
+emoji: 🍠
+rating:
+tags: [Needs Review]
 ---
 
 ## Notes

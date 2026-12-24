@@ -1,6 +1,8 @@
 ---
 title: Szechwan Green Beans
-tags: [Veggies, Sides, Vegetarian, Vegan, Easy, Needs Review]
+emoji: 🫛
+rating:
+tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 10

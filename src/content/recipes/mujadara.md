@@ -1,6 +1,8 @@
 ---
 title: Mujadara
-tags: [Lentils, Rice, Dinner, Vegetarian, Vegan, Needs Review]
+emoji: 🧅
+rating:
+tags: [Lentils, Carbs, Vegetarian, Vegan, Needs Review]
 source_name: feastingathome.com
 source_url: "https://www.feastingathome.com/instant-pot-mujadara/"
 ---
