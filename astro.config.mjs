@@ -26,7 +26,7 @@ const devServiceWorkerKillSwitch = {
 };
 
 export default defineConfig({
-  site: 'https://recipes.supergood.site',
+  site: 'https://supergood.site',
   markdown: {
     processor: unified({ rehypePlugins: [rehypeRecipeSections] }),
   },

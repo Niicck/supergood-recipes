@@ -2,8 +2,16 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "supergood-recipes",
 	"compatibility_date": "2026-08-28",
-	"routes": [{ "pattern": "recipes.supergood.site", "custom_domain": true }],
+	"main": "./worker/index.mjs",
+	"routes": [
+		{ "pattern": "supergood.site", "custom_domain": true },
+		// The old address; worker/index.mjs redirects it.
+		{ "pattern": "recipes.supergood.site", "custom_domain": true }
+	],
 	"assets": {
-		"directory": "./dist"
+		"directory": "./dist",
+		"binding": "ASSETS",
+		// Without this, pages that exist in dist/ are served on the old domain before the redirect can run.
+		"run_worker_first": true
 	}
 }
