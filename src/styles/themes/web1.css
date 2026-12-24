@@ -38,7 +38,7 @@
   }
 
   /* Buttons, chips, tags, badges: square and raised */
-  :is(.filter-chip, .tag-pill, .btn-ghost, .btn-primary, .theme-trigger, .meta-badge, .group-count) {
+  :is(.tag-pill, .btn-ghost, .btn-primary, .theme-trigger, .meta-badge, .category-block, .filters-toggle) {
     border-radius: 0;
     border: var(--bevel-out);
     background: #c0c0c0;
@@ -47,13 +47,14 @@
     box-shadow: none;
     transition: none;
   }
-  :is(.filter-chip, .tag-pill, .btn-ghost, .theme-trigger):hover {
+  :is(.tag-pill, .btn-ghost, .theme-trigger, .category-block, .filters-toggle):hover {
     color: #000;
     border-color: #e8e8e8;
     background: #d4d0c8;
   }
-  :is(.filter-chip, .tag-filter).active,
-  :is(.filter-chip, .tag-pill, .btn-ghost, .theme-trigger):active {
+  .tag-filter.active,
+  .filters-toggle[aria-expanded="true"],
+  :is(.tag-pill, .btn-ghost, .theme-trigger, .category-block, .filters-toggle):active {
     border: var(--bevel-in);
     background: #a8a8a8;
     color: #000;
@@ -83,8 +84,18 @@
   }
   .search-input:focus { border: var(--bevel-in); box-shadow: none; outline: 1px dotted #000; }
 
+  /* Deep orange: goldenrod disappears on the gray. */
+  .sun { fill: #cc3300; }
+
   /* Index */
-  .main { gap: 0.5rem; }
+  .title-welcome { display: none; }
+  .title-welcome-art { display: block; }
+  .index { gap: 0.75rem; }
+  .category-block.active,
+  .category-block.active:hover { border: var(--bevel-in); background: #000080; color: #fff; }
+  .category-block:active { transform: none; }
+  .filters-panel { border-radius: 0; border: 2px groove #fff; background: #c0c0c0; }
+  .row-thumb { border-radius: 0; border: var(--bevel-in); background: #a8a8a8; }
   .filter-row { gap: 0.25rem; }
   .recipes-list { border-top: 2px groove #fff; }
   .recipe-row {
@@ -96,28 +107,7 @@
     color: #0000ee;
     text-decoration: underline;
   }
-  .row-meta { gap: 0.125rem 0.5rem; align-items: baseline; }
-  .row-meta .tag-link {
-    border: none;
-    background: none;
-    padding: 0;
-    color: #0000ee;
-    text-decoration: underline;
-    font-size: 0.75rem;
-  }
-  .row-meta .tag-link:hover { background: none; color: #551a8b; }
-  .row-meta .meta-badge {
-    border: none;
-    background: none;
-    padding: 0;
-    font-size: 0.75rem;
-  }
   .recipe-row:hover .row-title { color: #551a8b; }
-  .group-summary.active-group { background: #000080; color: #fff; }
-  .group-summary:hover { background: #d4d0c8; }
-  .group-recipe-link { color: #0000ee; text-decoration: underline; }
-  .group-recipe-link:hover { background: none; color: #551a8b; }
-  .sidebar { gap: 0; }
 
   /* Recipe page */
   .recipe-detail { gap: 1rem; }
@@ -125,6 +115,7 @@
   .recipe-title { font-size: clamp(1.75rem, 4vw, 2.25rem); }
   .meta-label { color: #000080; }
   .recipe-footer { border-top: 2px groove #fff; padding-top: 1rem; }
+  .site-footer { border-top: 2px groove #fff; background: #c0c0c0; }
 
   .recipe-body {
     gap: 1rem;
@@ -189,10 +180,6 @@
 
     [data-section="notes"] { border-top: 2px groove #fff; padding-top: 1rem; }
   }
-
-  /* Mobile drawer */
-  .sidebar { background: #c0c0c0; }
-  .drawer-header { border-bottom: 2px groove #fff; }
 }
 
 /* Roomier details row, and beveled mobile tabs that look pressed in when selected. */

@@ -19,6 +19,8 @@ const recipes = defineCollection({
     source_name: blank(z.string()),
     source_url: blank(z.string()),
     image: blank(z.string()),
+    emoji: blank(z.string()),
+    rating: blank(z.number().int().min(1).max(5)),
     draft: z.boolean().nullish().transform(v => v ?? false),
   }),
 });

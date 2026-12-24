@@ -53,6 +53,8 @@ export function toMarkdown(recipe) {
       source_name: recipe.source_name,
       source_url: recipe.source_url,
       image: recipe.image,
+      emoji: recipe.emoji,
+      rating: recipe.rating,
       draft: recipe.draft || null,
     }),
   ];

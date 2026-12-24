@@ -9,8 +9,33 @@ export async function getRecipes(): Promise<Recipe[]> {
   return recipes.sort((a, b) => a.data.title.localeCompare(b.data.title));
 }
 
-/** Tags promoted to sidebar categories, in display order. */
-export const CATEGORY_TAGS = ['Chicken', 'Meat', 'Vegan Mains', 'Rice', 'Beans', 'Lentils', 'Veggies', 'Salad'];
+/** Tags promoted to index categories, in display order. */
+export const CATEGORIES = [
+  { tag: 'Chicken', emoji: '🍗' },
+  { tag: 'Meat', emoji: '🥩' },
+  { tag: 'Vegan Mains', emoji: '🌱' },
+  { tag: 'Carbs', emoji: '🍚' },
+  { tag: 'Beans', emoji: '🫘' },
+  { tag: 'Lentils', emoji: '🍛' },
+  { tag: 'Veggies', emoji: '🥦' },
+  { tag: 'Salad', emoji: '🥗' },
+  { tag: 'Dessert', emoji: '🍰' },
+];
+export const CATEGORY_TAGS = CATEGORIES.map(c => c.tag);
+
+/** Catch-all for recipes with no category tag. It's computed, never written in a recipe file. */
+export const MISC_CATEGORY = { tag: 'Misc', emoji: '🍽️' };
+
+/** The recipe's first category (or Misc), used for its placeholder thumbnail. */
+export function primaryCategory(recipe: Recipe) {
+  return CATEGORIES.find(c => recipe.data.tags.includes(c.tag)) ?? MISC_CATEGORY;
+}
+
+/** Tag slugs the index filters on, including the computed Misc category. */
+export function filterTags(recipe: Recipe): string[] {
+  const slugs = recipe.data.tags.map(tagSlug);
+  return primaryCategory(recipe) === MISC_CATEGORY ? [...slugs, tagSlug(MISC_CATEGORY.tag)] : slugs;
+}
 
 export function totalTime(recipe: Recipe): number {
   return (recipe.data.prep_time ?? 0) + (recipe.data.cook_time ?? 0);

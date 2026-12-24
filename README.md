@@ -35,7 +35,8 @@ The filename becomes the URL: `minestrone.md` → `/recipes/minestrone`.
 ---
 title: Minestrone
 description: One-line summary for the card.   # optional
-tags: [Veggies, Beans, Dinner, Soup]   # Chicken, Meat, Vegan Mains, Rice, Beans, Lentils, Veggies, Salad are sidebar categories
+rating: 4                # optional, 1-5 stars; the home page lists highest first
+tags: [Veggies, Beans, Soup]   # Chicken, Meat, Vegan Mains, Carbs, Beans, Lentils, Veggies, Salad are categories
 effort: easy             # easy | medium | hard
 prep_time: 15            # minutes
 cook_time: 35            # minutes
@@ -44,6 +45,7 @@ servings_unit: bowls     # optional, defaults to "servings"
 source_name: example.com
 source_url: https://example.com/minestrone
 image: https://example.com/minestrone.jpg
+emoji: 🥣                # optional, shown when there's no image; defaults to the category's
 draft: true              # optional, hides the recipe from the live site
 ---
 
@@ -72,7 +74,7 @@ Use the `## Ingredients`, `## Instructions` and `## Notes` headings exactly as w
 
 ### Categories
 
-Categories are ordinary tags that the sidebar promotes: Chicken, Meat, Vegan Mains, Rice, Beans, Lentils, Veggies, Salad. A recipe shows under every category it's tagged with, and recipes with none land in "Everything else". The list lives in `CATEGORY_TAGS` in `src/lib/recipes.ts`.
+Categories are ordinary tags that the home page promotes to big buttons: Chicken, Meat, Vegan Mains, Carbs, Beans, Lentils, Veggies, Salad. A recipe shows under every category it's tagged with. The list and each category's emoji live in `CATEGORIES` in `src/lib/recipes.ts`.
 
 ### Needs Review
 
@@ -95,7 +97,7 @@ Recipes converted from the old database and anything brought in with `npm run im
 src/
   content/recipes/          the recipes
   content.config.ts         frontmatter schema
-  pages/index.astro         index: search, filters, sidebar
+  pages/index.astro         index: search, category buttons, filters
   pages/recipes/[slug].astro  recipe page
   components/               RecipeRow, ThemeSwitcher
   layouts/Base.astro        site shell and theme bootstrapping

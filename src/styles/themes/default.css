@@ -17,4 +17,5 @@
   --font-serif: "Lora", ui-serif, Georgia, serif;
   --font-heading: "Josefin Sans", var(--font-sans);
   --heading-case: uppercase;
+  --color-sun: #b8860b;
 }

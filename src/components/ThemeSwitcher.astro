@@ -1,6 +1,9 @@
 ---
+import Sun from './Sun.astro';
+
+// 'default' keeps its value so themes people already picked still apply; its icon is the site's sun.
 const themes = [
-  { value: 'default', label: 'Default', emoji: '🌿' },
+  { value: 'default', label: 'supergood', emoji: '' },
   { value: 'dark', label: 'Dark', emoji: '🌙' },
   { value: 'halloween', label: 'Halloween', emoji: '🎃' },
   { value: 'web1', label: 'Web 1.0', emoji: '💾' },
@@ -10,12 +13,16 @@ const themes = [
 
 <div class="theme-switcher">
   <button class="theme-trigger" id="theme-trigger" aria-label="Switch theme" title="Switch theme">
-    <span id="theme-emoji" aria-hidden="true">🌿</span>
+    {themes.map(t => (
+      <span class="theme-icon" data-icon={t.value} aria-hidden="true" hidden={t.value !== 'default'}>
+        {t.value === 'default' ? <Sun /> : t.emoji}
+      </span>
+    ))}
   </button>
   <div class="theme-menu" id="theme-menu" hidden role="menu">
     {themes.map(t => (
       <button class="theme-option" data-theme={t.value} role="menuitem">
-        <span aria-hidden="true">{t.emoji}</span> {t.label}
+        <span class="theme-icon" aria-hidden="true">{t.value === 'default' ? <Sun /> : t.emoji}</span> {t.label}
       </button>
     ))}
   </div>
@@ -24,19 +31,13 @@ const themes = [
 <script>
   const trigger = document.getElementById('theme-trigger')!;
   const menu = document.getElementById('theme-menu')!;
-  const emojiEl = document.getElementById('theme-emoji')!;
-
-  const EMOJIS: Record<string, string> = {
-    default: '🌿',
-    dark: '🌙',
-    halloween: '🎃',
-    web1: '💾',
-    1993: '📄',
+  const icons = Array.from(trigger.querySelectorAll<HTMLElement>('[data-icon]'));
+  const showIcon = (theme: string) => {
+    const known = icons.some(i => i.dataset.icon === theme);
+    icons.forEach(i => { i.hidden = i.dataset.icon !== (known ? theme : 'default'); });
   };
 
-  // Sync emoji to current theme on load
-  const current = document.documentElement.getAttribute('data-theme') || 'default';
-  emojiEl.textContent = EMOJIS[current] ?? '🌿';
+  showIcon(document.documentElement.getAttribute('data-theme') || 'default');
 
   trigger.addEventListener('click', e => {
     e.stopPropagation();
@@ -48,7 +49,7 @@ const themes = [
       const theme = btn.getAttribute('data-theme')!;
       document.documentElement.setAttribute('data-theme', theme);
       try { localStorage.setItem('sg-theme', theme); } catch {}
-      emojiEl.textContent = EMOJIS[theme] ?? '🌿';
+      showIcon(theme);
       menu.hidden = true;
     });
   });
@@ -57,6 +58,15 @@ const themes = [
 </script>
 
 <style>
+  .theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25em;
+
+    &[hidden] { display: none; }
+  }
+
   .theme-switcher {
     position: relative;
   }

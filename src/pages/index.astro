@@ -1,92 +1,93 @@
 ---
 import Base from '../layouts/Base.astro';
 import RecipeRow from '../components/RecipeRow.astro';
-import { CATEGORY_TAGS, getRecipes, tagSlug } from '../lib/recipes';
+import Sun from '../components/Sun.astro';
+import '@fontsource/danfo/400.css';
+import { CATEGORIES, CATEGORY_TAGS, MISC_CATEGORY, getRecipes, primaryCategory, tagSlug } from '../lib/recipes';
 
-const recipes = await getRecipes();
+// Highest rated first; unrated recipes follow, alphabetically like the rest.
+const recipes = (await getRecipes()).sort((a, b) => (b.data.rating ?? 0) - (a.data.rating ?? 0));
 
-// Category tags live in the sidebar, so the chip row shows only the rest.
+const categories = [
+  ...CATEGORIES.map(c => ({ ...c, count: recipes.filter(r => r.data.tags.includes(c.tag)).length })),
+  { ...MISC_CATEGORY, count: recipes.filter(r => primaryCategory(r) === MISC_CATEGORY).length },
+]
+  .map(c => ({ ...c, slug: tagSlug(c.tag) }))
+  .filter(c => c.count > 0);
+
+// Category tags have their own blocks, so the filter panel lists only the rest.
 const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
   .filter(tag => !CATEGORY_TAGS.includes(tag))
   .sort((a, b) => a.localeCompare(b));
-
-// A recipe appears under every category it's tagged with; untagged ones go last.
-const groups = [
-  ...CATEGORY_TAGS.map(tag => ({ name: tag, tag: tagSlug(tag), recipes: recipes.filter(r => r.data.tags.includes(tag)) })),
-  { name: 'Everything else', tag: '', recipes: recipes.filter(r => !r.data.tags.some(t => CATEGORY_TAGS.includes(t))) },
-].filter(group => group.recipes.length > 0);
 ---
 
-<Base title="Home">
-  <div class="layout">
-    <!-- ── Sidebar ── -->
-    <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
-    <nav class="sidebar" id="sidebar" aria-label="Recipe groups">
-      <div class="drawer-header">
-        <span class="drawer-title">Browse</span>
-        <button class="drawer-close" id="drawer-close" aria-label="Close menu">✕</button>
-      </div>
-      {groups.map(group => (
-        <details class="group-section" open>
-          <summary class="group-summary" data-tag={group.tag || undefined}>
-            <span class="group-name">{group.name}</span>
-            <span class="group-count">{group.recipes.length}</span>
-          </summary>
-          <ul class="group-list">
-            {group.recipes.map(r => (
-              <li>
-                <a href={`/recipes/${r.id}`} class="group-recipe-link">
-                  {r.data.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
+<Base title="Home" bareHeader>
+  <div class="index">
+    <h1 class="title-page">
+      <span class="title-welcome">
+        <span class="welcome-top">Welcome</span>
+        <span class="welcome-bottom" aria-hidden="true">Welcome</span>
+      </span>
+      <img class="title-welcome-art" src="/title/welcome.png" alt="Welcome" width="665" height="213" />{' '}
+      <span class="title-to">to my</span>{' '}
+      <span class="title-site">supergood<Sun class="title-sun" />site</span>
+    </h1>
+    <p class="intro">
+      this is nick's meal prep website.<br />
+      you can use it too.
+    </p>
+    <input
+      type="search"
+      id="search"
+      placeholder="what do you want to eat"
+      class="search-input"
+      autocomplete="off"
+      aria-label="Search recipes"
+    />
+
+    <nav class="category-grid" aria-label="Categories">
+      <button class="category-block" data-category="">
+        <span class="category-emoji" aria-hidden="true">📖</span>
+        <span class="category-label">
+          <span class="category-name">All</span>
+          <span class="category-count">{recipes.length}</span>
+        </span>
+      </button>
+      {categories.map(c => (
+        <button class="category-block" data-category={c.slug}>
+          <span class="category-emoji" aria-hidden="true">{c.emoji}</span>
+          <span class="category-label">
+            <span class="category-name">{c.tag}</span>
+            <span class="category-count">{c.count}</span>
+          </span>
+        </button>
       ))}
     </nav>
 
-    <!-- ── Main ── -->
-    <div class="main">
-      <div class="top-bar">
-        <button id="browse-toggle" class="browse-toggle btn-ghost" aria-controls="sidebar">☰ Browse</button>
-        <input
-          type="search"
-          id="search"
-          placeholder="Search…"
-          class="search-input"
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="filter-row">
-        <button class="filter-chip" data-filter="effort" data-value="easy">Easy</button>
-        <button class="filter-chip" data-filter="effort" data-value="medium">Medium</button>
-        <button class="filter-chip" data-filter="effort" data-value="hard">Hard</button>
-        <span class="filter-divider" aria-hidden="true" />
-        <button class="filter-chip" data-filter="time" data-value="30">Under 30 min</button>
-        <button class="filter-chip" data-filter="time" data-value="60">Under 1 hr</button>
-      </div>
-
-      <div class="filter-row tag-row">
-        {tags.map(tag => (
-          <button class="tag-pill tag-filter" data-tag={tagSlug(tag)}>
-            {tag}
-          </button>
-        ))}
-      </div>
-
+    <div class="list-header">
       <p class="results-count" id="results-count">
         {recipes.length} recipe{recipes.length !== 1 ? 's' : ''}
       </p>
-
-      <ul class="recipes-list" id="recipes-list">
-        {recipes.map(recipe => <RecipeRow recipe={recipe} />)}
-      </ul>
-
-      <p class="no-results" id="no-results" hidden>
-        No recipes match. <button id="clear-filters" class="clear-link">Clear filters</button>
-      </p>
+      <button class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel">
+        Filters<span class="filters-badge" id="filters-badge" hidden></span>
+      </button>
     </div>
+
+    <div class="filters-panel" id="filters-panel" hidden>
+      <div class="filter-row">
+        {tags.map(tag => (
+          <button class="tag-pill tag-filter" data-tag={tagSlug(tag)}>{tag}</button>
+        ))}
+      </div>
+    </div>
+
+    <ul class="recipes-list" id="recipes-list">
+      {recipes.map(recipe => <RecipeRow recipe={recipe} />)}
+    </ul>
+
+    <p class="no-results" id="no-results" hidden>
+      No recipes match. <button id="clear-filters" class="clear-link">Clear filters</button>
+    </p>
   </div>
 </Base>
 
@@ -95,23 +96,30 @@ const groups = [
   const noResults = document.getElementById('no-results')!;
   const countEl = document.getElementById('results-count')!;
   const searchInput = document.getElementById('search') as HTMLInputElement;
-  const layout = document.querySelector<HTMLElement>('.layout')!;
+  const filtersToggle = document.getElementById('filters-toggle')!;
+  const filtersPanel = document.getElementById('filters-panel')!;
+  const filtersBadge = document.getElementById('filters-badge')!;
   const rows = Array.from(list.querySelectorAll<HTMLElement>('.recipe-row'));
+  const categorySlugs = new Set(
+    Array.from(document.querySelectorAll<HTMLElement>('.category-block[data-category]'))
+      .map(b => b.dataset.category!)
+      .filter(Boolean),
+  );
 
   // All filters live in the URL so back buttons and shared links restore them.
+  // Categories are tags too, so /?tag=chicken selects the Chicken block.
   const params = new URLSearchParams(window.location.search);
   const state = {
     q: params.get('q') ?? '',
-    effort: params.get('effort') ?? '',
-    time: parseInt(params.get('time') ?? '0') || 0,
     tags: new Set(params.getAll('tag')),
   };
+
+  const activeCategory = () => [...state.tags].find(t => categorySlugs.has(t)) ?? '';
+  const panelFilterCount = () => [...state.tags].filter(t => !categorySlugs.has(t)).length;
 
   function syncUrl() {
     const next = new URLSearchParams();
     if (state.q) next.set('q', state.q);
-    if (state.effort) next.set('effort', state.effort);
-    if (state.time) next.set('time', String(state.time));
     state.tags.forEach(t => next.append('tag', t));
     const query = next.toString();
     const url = query ? `/?${query}` : '/';
@@ -121,36 +129,67 @@ const groups = [
 
   function syncControls() {
     searchInput.value = state.q;
-    document.querySelectorAll<HTMLElement>('.filter-chip').forEach(chip => {
-      const value = chip.dataset.filter === 'effort' ? state.effort : String(state.time);
-      chip.classList.toggle('active', chip.dataset.value === value);
+    const category = activeCategory();
+    document.querySelectorAll<HTMLElement>('.category-block').forEach(block => {
+      block.classList.toggle('active', block.dataset.category === category);
+      block.setAttribute('aria-pressed', String(block.dataset.category === category));
     });
     document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
       btn.classList.toggle('active', state.tags.has(btn.dataset.tag!));
     });
-    document.querySelectorAll<HTMLElement>('.group-summary[data-tag]').forEach(summary => {
-      summary.classList.toggle('active-group', state.tags.has(summary.dataset.tag!));
-    });
+    const count = panelFilterCount();
+    filtersBadge.hidden = count === 0;
+    filtersBadge.textContent = String(count);
   }
 
+  function setPanel(open: boolean) {
+    filtersPanel.hidden = !open;
+    filtersToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  type Filters = typeof state;
+  const recipes = rows.map(el => ({
+    el,
+    tags: el.dataset.tags ? el.dataset.tags.split(',') : [],
+    search: el.dataset.search ?? '',
+  }));
+
+  function matches(recipe: (typeof recipes)[number], f: Filters) {
+    const q = f.q.toLowerCase().trim();
+    return (
+      (!q || recipe.search.includes(q)) &&
+      [...f.tags].every(t => recipe.tags.includes(t))
+    );
+  }
+
+  const anyMatch = (f: Filters) => recipes.some(r => matches(r, f));
+
   function applyFilters() {
-    const q = state.q.toLowerCase().trim();
     let visible = 0;
-    for (const row of rows) {
-      const tags = row.dataset.tags ? row.dataset.tags.split(',') : [];
-      const totalTime = parseInt(row.dataset.totalTime ?? '0');
-
-      const ok =
-        (!q || row.dataset.search!.includes(q)) &&
-        (!state.effort || row.dataset.effort === state.effort) &&
-        (!state.time || (totalTime > 0 && totalTime <= state.time)) &&
-        [...state.tags].every(t => tags.includes(t));
-
-      row.hidden = !ok;
+    for (const recipe of recipes) {
+      const ok = matches(recipe, state);
+      recipe.el.hidden = !ok;
       if (ok) visible++;
     }
     noResults.hidden = visible > 0;
     countEl.textContent = `${visible} recipe${visible !== 1 ? 's' : ''}`;
+    syncAvailableFilters();
+  }
+
+  // Hide tag filters that would lead to zero recipes; selected ones always stay so they can be turned off.
+  function syncAvailableFilters() {
+    document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
+      const tag = btn.dataset.tag!;
+      btn.hidden = !state.tags.has(tag) && !anyMatch({ ...state, tags: new Set([...state.tags, tag]) });
+    });
+  }
+
+  // After a category switch, drop tag filters that have no recipes in the new category.
+  function pruneUnavailableFilters() {
+    const base: Filters = { q: '', tags: new Set([activeCategory()].filter(Boolean)) };
+    for (const tag of [...state.tags]) {
+      if (!categorySlugs.has(tag) && !anyMatch({ ...base, tags: new Set([...base.tags, tag]) })) state.tags.delete(tag);
+    }
   }
 
   function update() {
@@ -165,17 +204,19 @@ const groups = [
     applyFilters();
   });
 
-  document.querySelectorAll<HTMLElement>('.filter-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      if (chip.dataset.filter === 'effort') {
-        state.effort = state.effort === chip.dataset.value ? '' : chip.dataset.value!;
-      } else {
-        const value = parseInt(chip.dataset.value!);
-        state.time = state.time === value ? 0 : value;
-      }
+  // One category at a time; clicking the active one (or All) clears it.
+  document.querySelectorAll<HTMLElement>('.category-block').forEach(block => {
+    block.addEventListener('click', () => {
+      const chosen = block.dataset.category!;
+      const current = activeCategory();
+      categorySlugs.forEach(slug => state.tags.delete(slug));
+      if (chosen && chosen !== current) state.tags.add(chosen);
+      pruneUnavailableFilters();
       update();
     });
   });
+
+  filtersToggle.addEventListener('click', () => setPanel(filtersPanel.hidden));
 
   document.querySelectorAll<HTMLElement>('.tag-filter').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -185,152 +226,240 @@ const groups = [
     });
   });
 
-  // Tag links in rows filter in place instead of reloading.
-  document.querySelectorAll<HTMLElement>('.tag-link').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      state.tags.add(link.dataset.tag!);
-      update();
-    });
-  });
-
-  // Sidebar category click toggles its tag filter; <details> still toggles.
-  document.querySelectorAll<HTMLElement>('.group-summary[data-tag]').forEach(summary => {
-    summary.addEventListener('click', () => {
-      const tag = summary.dataset.tag!;
-      state.tags.has(tag) ? state.tags.delete(tag) : state.tags.add(tag);
-      update();
-    });
-  });
-
   document.getElementById('clear-filters')?.addEventListener('click', () => {
-    Object.assign(state, { q: '', effort: '', time: 0, tags: new Set() });
+    Object.assign(state, { q: '', tags: new Set() });
     update();
   });
 
-  // Mobile drawer
-  const setDrawer = (open: boolean) => layout.classList.toggle('drawer-open', open);
-  document.getElementById('browse-toggle')!.addEventListener('click', () => setDrawer(true));
-  document.getElementById('drawer-close')!.addEventListener('click', () => setDrawer(false));
-  document.getElementById('drawer-backdrop')!.addEventListener('click', () => setDrawer(false));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
-
+  // Arriving with a panel filter (e.g. a tag link from a recipe page) shows what's applied.
+  setPanel(panelFilterCount() > 0);
   update();
+
+  // Desktop only: on phones, autofocus would pop the keyboard over the list.
+  if (!state.q && matchMedia('(pointer: fine)').matches) searchInput.focus({ preventScroll: true });
 </script>
 
 <style>
-  .layout {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 2rem;
-    align-items: start;
-  }
-
-  /* ── Sidebar ── */
-  .sidebar {
-    position: sticky;
-    top: calc(3.5rem + 1rem);
-    max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
+  .index {
+    max-width: 760px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  .group-section {
-    border-radius: var(--radius);
-  }
-
-  .group-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.4rem 0.5rem;
-    border-radius: var(--radius);
-    cursor: pointer;
-    user-select: none;
-    list-style: none;
-
-    &::-webkit-details-marker { display: none; }
-
-    &:hover {
-      background: var(--color-border);
-    }
-
-    &.active-group {
-      background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-      color: var(--color-accent);
-    }
-  }
-
-  .group-name {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: inherit;
-  }
-
-  .group-count {
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-    background: var(--color-border);
-    border-radius: 9999px;
-    padding: 0.1rem 0.45rem;
-  }
-
-  .group-list {
-    list-style: none;
-    padding: 0.125rem 0 0.375rem 0.75rem;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.05rem;
-  }
-
-  .group-recipe-link {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    padding: 0.2rem 0.375rem;
-    border-radius: calc(var(--radius) - 2px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    &:hover {
-      color: var(--color-accent);
-      background: var(--color-border);
-    }
-  }
-
-  /* ── Main ── */
-  .main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    min-width: 0;
-  }
-
-  .top-bar {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
+    gap: 1rem;
   }
 
   .search-input {
-    flex: 1;
-    padding: 0.625rem 1rem;
+    width: 100%;
+    padding: 0.875rem 1.125rem;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     color: var(--color-text);
-    font-size: 0.9375rem;
+    font-size: 1.0625rem;
     outline: none;
 
     &:focus {
       border-color: var(--color-accent);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent);
     }
+  }
+
+  /* ── Title page ── */
+  .title-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 1rem 0 2.5rem;
+    text-align: center;
+    font-weight: normal;
+  }
+
+  .title-welcome {
+    font-family: 'Danfo', var(--font-heading);
+    font-size: clamp(3rem, 19vw, 14rem);
+    font-weight: 400;
+    line-height: 0.95;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--color-text);
+
+    /* Drawn twice: the top copy shows the letters above --cut as-is, the bottom copy shows the rest
+       stretched by --stretch from the cut line down, so the halves meet seamlessly. */
+    --cut: 55%;
+    --stretch: 2.6;
+    position: relative;
+    display: block;
+    margin: 0.1em 0 calc((var(--stretch) - 1) * (100% - var(--cut)) / 100% * 0.95em);
+  }
+
+  .welcome-top {
+    display: block;
+    clip-path: inset(-50% -10% calc(100% - var(--cut)) -10%);
+  }
+
+  .welcome-bottom {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(var(--cut) -10% -50% -10%);
+    transform-origin: 50% var(--cut);
+    transform: scaleY(var(--stretch));
+  }
+
+  /* WordArt version, shown instead by the Web 1.0 theme. */
+  .title-welcome-art {
+    display: none;
+    width: min(92vw, 665px);
+    height: auto;
+  }
+
+  .title-to {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+
+  .title-site {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 7vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-text);
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  .title-page :global(.title-sun) {
+    animation: sun-spin 40s linear infinite;
+  }
+
+  @keyframes sun-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .title-page :global(.title-sun) { animation: none; }
+  }
+
+  .intro {
+    margin: -0.5rem 0 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-text);
+  }
+
+  /* ── Category blocks ── */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    @media (min-width: 640px) { grid-template-columns: repeat(4, 1fr); }
+    gap: 0.5rem;
+  }
+
+  .category-block {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+
+    &:hover { border-color: var(--color-accent); }
+    &:active { transform: scale(0.98); }
+
+    &.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-text);
+
+      .category-count { color: inherit; opacity: 0.85; }
+    }
+  }
+
+  .category-emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .category-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .category-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .category-count {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  /* ── List header + filters ── */
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+
+  .results-count {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover { border-color: var(--color-accent); }
+    &[aria-expanded="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+  }
+
+  .filters-badge {
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+
+    &[hidden] { display: none; }
+  }
+
+  .filters-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.875rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+
+    &[hidden] { display: none; }
   }
 
   .filter-row {
@@ -340,46 +469,19 @@ const groups = [
     align-items: center;
   }
 
-  .filter-divider {
-    width: 1px;
-    height: 1rem;
-    background: var(--color-border);
-    margin: 0 0.125rem;
-  }
-
-  .filter-chip {
-    padding: 0.275rem 0.7rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 9999px;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    transition: all 0.15s;
-
-    &:hover { border-color: var(--color-accent); color: var(--color-accent); }
-    &.active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
-  }
-
-  .tag-row { margin-top: -0.25rem; }
-
   .tag-filter {
     cursor: pointer;
     border: 1px solid var(--color-border);
-    background: var(--color-surface);
+    background: var(--color-bg);
     transition: all 0.15s;
     font-size: 0.75rem;
 
     &:hover { border-color: var(--color-accent); color: var(--color-accent); }
     &.active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
+    &[hidden] { display: none; }
   }
 
-  .results-count {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    margin: 0;
-  }
-
+  /* ── List ── */
   .recipes-list {
     list-style: none;
     margin: 0;
@@ -401,68 +503,5 @@ const groups = [
     cursor: pointer;
     text-decoration: underline;
     font-size: inherit;
-  }
-
-  .browse-toggle, .drawer-header, .drawer-backdrop { display: none; }
-
-  /* Mobile: sidebar becomes an off-canvas drawer */
-  @media (max-width: 768px) {
-    .layout { grid-template-columns: 1fr; }
-
-    .browse-toggle { display: inline-flex; flex-shrink: 0; }
-
-    .sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 60;
-      width: min(85vw, 320px);
-      max-height: none;
-      padding: 1rem;
-      background: var(--color-bg);
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
-      transform: translateX(-105%);
-      transition: transform 0.2s ease;
-    }
-
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 0.75rem;
-      margin-bottom: 0.5rem;
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .drawer-title {
-      font-family: var(--font-serif);
-      font-weight: 600;
-    }
-
-    .drawer-close {
-      background: none;
-      border: none;
-      font-size: 1.125rem;
-      color: var(--color-text-muted);
-      cursor: pointer;
-      padding: 0.25rem 0.5rem;
-    }
-
-    .drawer-backdrop {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      background: rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .group-recipe-link { font-size: 0.875rem; padding: 0.35rem 0.375rem; }
-
-    .drawer-open {
-      .sidebar { transform: none; }
-      .drawer-backdrop { opacity: 1; pointer-events: auto; }
-    }
   }
 </style>

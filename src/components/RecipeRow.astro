@@ -1,35 +1,36 @@
 ---
-import { section, tagSlug, totalTime, type Recipe } from '../lib/recipes';
+import Stars from './Stars.astro';
+import { filterTags, primaryCategory, section, totalTime, type Recipe } from '../lib/recipes';
 
 interface Props {
   recipe: Recipe;
 }
 
 const { recipe } = Astro.props;
-const { title, description, effort, tags } = recipe.data;
+const { title, description, effort, tags, image, emoji, rating } = recipe.data;
 const href = `/recipes/${recipe.id}`;
 const minutes = totalTime(recipe);
 const searchText = [title, ...tags, section(recipe, 'Ingredients')].join(' ').toLowerCase();
+const effortLabel = effort && effort[0].toUpperCase() + effort.slice(1);
+const details = [minutes > 0 && `${minutes} min`, effortLabel, description].filter(Boolean).join(' · ');
+const placeholder = emoji ?? primaryCategory(recipe).emoji;
 ---
 
 <li
   class="recipe-row"
-  data-tags={tags.map(tagSlug).join(',')}
-  data-effort={effort ?? ''}
-  data-total-time={minutes}
+  data-tags={filterTags(recipe).join(',')}
   data-search={searchText}
 >
+  <div class="row-thumb" aria-hidden="true">
+    {image
+      ? <img src={image} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+      : <span class="row-thumb-emoji">{placeholder}</span>}
+  </div>
   <div class="row-main">
     <a href={href} class="row-title">{title}</a>
-    {description && <p class="row-description">{description}</p>}
+    {details && <p class="row-details">{details}</p>}
   </div>
-  <div class="row-meta">
-    {minutes > 0 && <span class="meta-badge">{minutes} min</span>}
-    {effort && <span class="meta-badge">{effort}</span>}
-    {tags.map(tag => (
-      <a href={`/?tag=${tagSlug(tag)}`} class="tag-pill tag-link" data-tag={tagSlug(tag)}>{tag}</a>
-    ))}
-  </div>
+  {rating && <Stars rating={rating} />}
 </li>
 
 <style>
@@ -37,18 +38,35 @@ const searchText = [title, ...tags, section(recipe, 'Ingredients')].join(' ').to
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.5rem 1.5rem;
-    padding: 0.75rem 1rem;
+    gap: 1rem;
+    padding: 0.75rem 0.5rem;
     border-bottom: 1px solid var(--color-border);
     transition: background-color 0.1s;
 
     &:hover { background-color: var(--color-surface); }
     &[hidden] { display: none; }
+  }
 
-    @media (max-width: 640px) {
-      flex-direction: column;
-      align-items: stretch;
+  .row-thumb {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-tag-bg, var(--color-border));
+    display: grid;
+    place-items: center;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
+  }
+
+  .row-thumb-emoji {
+    font-size: 1.5rem;
+    line-height: 1;
   }
 
   .row-main {
@@ -58,12 +76,12 @@ const searchText = [title, ...tags, section(recipe, 'Ingredients')].join(' ').to
 
   .row-title {
     font-family: var(--font-serif);
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
     font-weight: 600;
     color: var(--color-text);
     text-decoration: none;
 
-    /* Whole row is clickable; tag links sit above this overlay. */
+    /* Whole row is clickable. */
     &::after {
       content: '';
       position: absolute;
@@ -73,42 +91,12 @@ const searchText = [title, ...tags, section(recipe, 'Ingredients')].join(' ').to
     .recipe-row:hover & { color: var(--color-accent); }
   }
 
-  .row-description {
+  .row-details {
     margin: 0.125rem 0 0;
     font-size: 0.8125rem;
     color: var(--color-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .row-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem;
-    max-width: 50%;
-
-    @media (max-width: 640px) {
-      justify-content: flex-start;
-      max-width: none;
-    }
-  }
-
-  .tag-link {
-    position: relative;
-    z-index: 1;
-
-    &:hover { color: var(--color-accent); }
-  }
-
-  .meta-badge {
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.2rem 0.65rem;
-    border-radius: 9999px;
-    background-color: var(--color-tag-bg, var(--color-border));
-    color: var(--color-tag-text, var(--color-text-muted));
-    text-transform: capitalize;
   }
 </style>

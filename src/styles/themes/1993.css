@@ -19,7 +19,7 @@
     line-height: normal;
   }
 
-  :is(h1, h2, h3, p, ul, ol, li, a, summary, button, input, .meta-label, .meta-value, .group-name, .group-count, .results-count, .meta-badge):not(.site-header *) {
+  :is(h1, h2, h3, p, ul, ol, li, a, summary, button, input, .meta-label, .meta-value, .results-count, .meta-badge):not(.site-header *) {
     all: revert;
   }
   .recipe-body [data-section] :is(ul, ol, li) { all: revert; }
@@ -29,9 +29,9 @@
   /* No layout: every container is just a block in the page flow. */
   .site-main { padding: 8px !important; }
 
-  :is(.site-main, .layout, .main, .top-bar, .filter-row, .sidebar,
-      .recipe-row, .row-main, .row-meta, .recipe-detail, .recipe-header, .recipe-meta-row,
-      .meta-item, .recipe-tags, .recipe-body, .recipe-footer) {
+  :is(.site-main, .index, .category-grid, .list-header, .filters-panel, .filter-row,
+      .recipe-row, .row-main, .recipe-detail, .recipe-header, .recipe-meta-row,
+      .meta-item, .recipe-tags, .recipe-body, .recipe-footer, .site-footer, .footer-inner) {
     display: block;
     position: static;
     max-width: none;
@@ -51,14 +51,20 @@
   .recipe-body [data-section] > h2 { display: block !important; }
   .recipe-body [data-section="notes"] { border: none; padding: 0; }
 
-  /* No phone menu or tabs in 1993: the sidebar is just the top of the page. */
-  :is(.browse-toggle, .drawer-header, .drawer-backdrop, .tab-bar, .filter-divider) { display: none !important; }
+  /* The title page is plain browser text in 1993. */
+  .title-page :is(.title-welcome, .welcome-top, .title-to, .title-site) { all: revert; }
+  .title-page .welcome-bottom { display: none; }
+
+  /* No tabs in 1993, and the category blocks are just a row of plain buttons. */
+  .tab-bar { display: none !important; }
+  .index :is(.category-block, .filters-toggle, .category-label, .category-name, .category-count, .category-emoji) { all: revert; }
+  .index .category-block { margin: 0 0.25em 0.25em 0; }
+  .index .search-input { width: 30em; }
 
   /* Bare minimum so words don't run together and filters show they're on. */
-  :is(.recipe-tags, .row-meta, .filter-row) > :not(.site-header *) { margin-right: 0.25em; }
+  :is(.recipe-tags, .filter-row) > :not(.site-header *) { margin-right: 0.25em; }
   .meta-label::after { content: ": "; }
-  .group-count::before { content: " ("; }
-  .group-count::after { content: ")"; }
-  :is(.filter-chip, .tag-filter).active,
-  .group-summary.active-group { font-weight: bold; }
+  .category-count::before { content: " ("; }
+  .category-count::after { content: ")"; }
+  :is(.tag-filter, .category-block).active { font-weight: bold; }
 }

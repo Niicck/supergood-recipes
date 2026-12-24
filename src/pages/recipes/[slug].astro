@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Stars from '../../components/Stars.astro';
 import { getRecipes, section, tagSlug, totalTime, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
@@ -10,7 +11,7 @@ export async function getStaticPaths() {
 
 const { recipe } = Astro.props as { recipe: Recipe };
 const { Content } = await render(recipe);
-const { title, description, image, prep_time, cook_time, effort, servings, servings_unit, tags, source_url, source_name } = recipe.data;
+const { title, description, image, prep_time, cook_time, effort, servings, servings_unit, tags, source_url, source_name, rating } = recipe.data;
 const minutes = totalTime(recipe);
 // Mobile shows one of ingredients/instructions at a time, but only when there are both to switch between.
 const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instructions'));
@@ -30,6 +31,12 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       {description && <p class="recipe-description">{description}</p>}
 
       <div class="recipe-meta-row">
+        {rating && (
+          <div class="meta-item">
+            <span class="meta-label">Rating</span>
+            <span class="meta-value"><Stars rating={rating} /></span>
+          </div>
+        )}
         {prep_time && (
           <div class="meta-item">
             <span class="meta-label">Prep</span>
