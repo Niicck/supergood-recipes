@@ -103,8 +103,15 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
 
 <script>
   const body = document.querySelector<HTMLElement>('.recipe-body[data-tab]');
+  const tabBar = document.querySelector<HTMLElement>('.tab-bar');
   document.querySelectorAll<HTMLButtonElement>('.tab').forEach(tab => {
-    tab.addEventListener('click', () => { body!.dataset.tab = tab.dataset.tab; });
+    tab.addEventListener('click', () => {
+      body!.dataset.tab = tab.dataset.tab;
+      // Scrolled past the start of the recipe: show the new section from its top.
+      const pinnedAt = parseFloat(getComputedStyle(tabBar!).top);
+      const bodyTop = body!.getBoundingClientRect().top;
+      if (bodyTop < pinnedAt) window.scrollBy({ top: bodyTop - pinnedAt });
+    });
   });
 
   // Keep the screen on while cooking.
@@ -332,9 +339,14 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     }
   }
 
+  /* Pinned just under the sticky site header (3.5rem plus its border). */
   .tab-bar {
+    position: sticky;
+    top: calc(3.5rem + 1px);
+    z-index: 30;
     display: flex;
     border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
   }
 
   .tab {
