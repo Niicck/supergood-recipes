@@ -30,6 +30,6 @@ image: "https://pinchofyum.com/tachyon/Crispy-Air-Fryer-Tofu-Square.jpg"
 
 ## Notes
 
-- Using Chinese 5 spice is the best for your spice blend
+- Use Chinese 5 spice as your spice blend
 - See if we can do it with a little less soy sauce and oil.
 - you can use 3 tbps cornstarch if you don't have nutritional yeast. But the nutritional yeast makes it a lot better.
