@@ -20,24 +20,21 @@
   user-select: none;
 }
 
-/* Before the script runs, show the shapes in the liquid color. */
+/* The still version: before the script runs, or when the browser has no WebGL 2. */
 [data-lava-lamp]:not(.lava-ready) [data-lava-shape] {
   fill: var(--lava-liquid-2);
 }
 
-.lava-glow {
-  fill: var(--lava-glow);
-  opacity: 0.18;
-  filter: blur(12px);
+/* The canvas paints over the shapes, which stay in place to catch presses. */
+.lava-ready [data-lava-shape] {
+  fill: transparent;
 }
 
-/* Fallback; the script sets each blob's live color. */
-.lava-blob {
-  fill: var(--lava-blob-1);
+.lava-canvas {
+  position: absolute;
+  pointer-events: none;
 }
 
-@supports not (color: color-mix(in oklch, red, blue)) {
-  .lava-liquid-gradient stop {
-    stop-color: var(--lava-liquid-2) !important;
-  }
+.lava-canvas[hidden] {
+  display: none;
 }

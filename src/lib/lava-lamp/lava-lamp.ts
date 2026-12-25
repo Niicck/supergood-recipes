@@ -1,24 +1,22 @@
 /**
- * A lava lamp inside an SVG's [data-lava-shape] elements (see LavaScene). Lumpy blobs slide in from
- * the edges and drift up and down, shifting between --lava-blob-N colors; presses spawn bubbles; the
- * liquid gradient sways. Sizes are relative to the viewBox width, and the loop pauses off screen.
+ * A lava lamp inside an SVG's [data-lava-shape] paths. Lumpy blobs slide in from the edges and drift
+ * up and down, shifting between --lava-blob-N colors; presses spawn bubbles; the liquid gradient
+ * sways. This moves everything; LavaRenderer paints it. It only runs while someone could be watching:
+ * see canRun.
  * Other scripts can reach an instance with LavaLamp.for(svg) to spawn blobs or read `blobs`.
  */
-import { LavaScene } from './lava-scene';
+import { LavaRenderer, type LavaShape } from './lava-renderer';
+import { LAVA_DEFAULTS, type LavaLampOptions, type Range } from './lava-settings';
 
 type BlobKind = 'pool' | 'ambient' | 'spawned';
 
 export interface LavaBlob {
-  el: SVGGElement;
-  body: SVGEllipseElement;
-  /** A smaller circle orbiting the body; through the goo filter it makes the blob lumpy. */
-  lobe?: SVGCircleElement;
   kind: BlobKind;
   /** The two --lava-blob-N colors this blob drifts between. */
   colors: [number, number];
   /** Per-blob offset so wobble, spin and color drift stay out of sync. */
   seed: number;
-  /** When the blob starts sliding in from offscreen (performance.now() ms); 0 shows it at once. */
+  /** When the blob starts sliding in from offscreen, in ms of running time; 0 shows it at once. */
   entryAt: number;
   /** Where it waits, past the top or bottom edge, before entering. */
   hiddenY: number;
@@ -37,35 +35,21 @@ export interface LavaBlob {
   direction: 1 | -1;
 }
 
-export interface LavaLampOptions {
-  ambientCount: number;
-  maxBubbles: number;
-  /** Clicks and drags spawn bubbles. */
-  interactive: boolean;
-  /** ms the lamp holds still and empty after creation, then eases into motion over easeIn ms. */
-  startDelay: number;
-  easeIn: number;
-  /** ms each blob takes to slide in from an edge, with entrances staggered across entrySpread ms. */
-  entry: number;
-  entrySpread: number;
-}
-
 const instances = new WeakMap<SVGSVGElement, LavaLamp>();
 const random = (min: number, max: number) => min + Math.random() * (max - min);
+const pick = ([low, high]: Range) => random(low, high);
+const smooth = (progress: number) => {
+  const t = Math.min(Math.max(progress, 0), 1);
+  return t * t * (3 - 2 * t);
+};
 
 export class LavaLamp {
-  static readonly DEFAULTS: LavaLampOptions = {
-    ambientCount: 5,
-    maxBubbles: 40,
-    interactive: true,
-    startDelay: 2000,
-    easeIn: 2500,
-    entry: 12000,
-    entrySpread: 8000,
-  };
+  static readonly DEFAULTS = LAVA_DEFAULTS;
 
   readonly svg: SVGSVGElement;
-  readonly scene: LavaScene;
+  /** Created the first time the lamp is on screen. Stays undefined without WebGL 2: the shapes keep still. */
+  private renderer: LavaRenderer | undefined;
+  /** Can be changed while running; counts, sizes and trips only affect new blobs. */
   readonly options: LavaLampOptions;
   readonly width: number;
   readonly height: number;
@@ -77,12 +61,13 @@ export class LavaLamp {
 
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private onScreen = false;
+  /** ms the lamp has actually been running, so a paused lamp picks up where it left off. */
+  private elapsed = 0;
   private frame = 0;
   private clock = 0;
   private lastTime = 0;
   private lastSpawn = 0;
   private dragging = false;
-  private readonly createdAt = performance.now();
   /** Each press spawns one color, and presses alternate between rising and sinking. */
   private pressCount = 0;
   private pressColor = 1;
@@ -100,23 +85,23 @@ export class LavaLamp {
   constructor(svg: SVGSVGElement, options: Partial<LavaLampOptions> = {}) {
     this.svg = svg;
     this.options = { ...LavaLamp.DEFAULTS, ...options };
-    this.scene = new LavaScene(svg);
-    this.width = this.scene.width;
-    this.height = this.scene.height;
+    this.width = svg.viewBox.baseVal.width;
+    this.height = svg.viewBox.baseVal.height;
     this.unit = this.width / 100;
     instances.set(svg, this);
 
     this.addPools();
     this.addAmbientBlobs();
-    this.refresh();
+    this.readGradientAngle();
     if (this.options.interactive) this.bindPointer();
     this.watchVisibility();
     this.watchStyleChanges();
   }
 
-  /** Re-reads CSS-driven settings (like --lava-angle) and redraws; call after changing them. */
+  /** Re-reads the CSS colors and --lava-angle and redraws; call after changing them. */
   refresh() {
     this.readGradientAngle();
+    this.renderer?.readColors();
     this.render();
   }
 
@@ -124,20 +109,20 @@ export class LavaLamp {
    * Adds a bubble at viewBox coordinates in one fixed --lava-blob-N color. It rises out the top
    * (direction -1) or sinks out the bottom (direction 1).
    */
-  spawn(x: number, y: number, { r = random(2.8, 4.7) * this.unit, color = 1, direction = -1 as 1 | -1 } = {}): LavaBlob {
+  spawn(x: number, y: number, { r = pick(this.options.bubbleSize) * this.unit, color = 1, direction = -1 as 1 | -1 } = {}): LavaBlob {
     const spawned = this.blobs.filter(b => b.kind === 'spawned');
     if (spawned.length >= this.options.maxBubbles) this.remove(spawned[0]);
     const blob = this.add('spawned', x, y, r, color);
     blob.colors = [color, color];
     blob.direction = direction;
-    blob.vy = direction * random(0.13, 0.26) * this.unit;
+    blob.vy = direction * pick(this.options.bubbleSpeed) * this.unit;
     this.start();
     return blob;
   }
 
   remove(blob: LavaBlob) {
-    blob.el.remove();
-    this.blobs.splice(this.blobs.indexOf(blob), 1);
+    const index = this.blobs.indexOf(blob);
+    if (index >= 0) this.blobs.splice(index, 1);
   }
 
   /** Converts a pointer position on screen to viewBox coordinates. */
@@ -147,22 +132,13 @@ export class LavaLamp {
   }
 
   private add(kind: BlobKind, x: number, y: number, r: number, color = Math.ceil(random(0, 4))): LavaBlob {
-    const el = this.scene.create('g', { class: `lava-blob lava-blob--${kind}` });
-    const body = this.scene.create('ellipse');
-    el.append(body);
-    let lobe: SVGCircleElement | undefined;
-    if (kind !== 'pool') {
-      lobe = this.scene.create('circle');
-      el.append(lobe);
-    }
-    (kind === 'spawned' ? this.scene.bubbleLayer : this.scene.blobLayer).append(el);
     const blob: LavaBlob = {
-      el, body, lobe, kind, x, y, r, vy: 0, top: y, bottom: y, period: 1, phase: 0, time: 0, direction: -1,
+      kind, x, y, r, vy: 0, top: y, bottom: y, period: 1, phase: 0, time: 0, direction: -1,
       colors: [color, (color % 4) + 1],
       seed: random(0, 100),
       entryAt: kind === 'spawned' || this.reducedMotion
         ? 0
-        : this.createdAt + this.options.startDelay + random(0, this.options.entrySpread),
+        : this.options.startDelay + random(0, this.options.entrySpread),
       hiddenY: y,
     };
     this.blobs.push(blob);
@@ -172,26 +148,28 @@ export class LavaLamp {
   /** Resting lava at the bottom and a sliver at the top, like a lamp's pools. */
   private addPools() {
     const u = this.unit;
+    const { poolBottom, poolTop } = this.options;
     const big = this.width * 0.7;
-    const bottom = this.add('pool', this.width / 2, this.height + big - 1.9 * u, big, 1);
-    bottom.hiddenY = bottom.y + 6.5 * u;
-    const top = this.add('pool', this.width * 0.62, -big * 0.6 + 0.65 * u, big * 0.6, 2);
-    top.hiddenY = top.y - 6.5 * u;
+    const bottom = this.add('pool', this.width / 2, this.height + big - poolBottom * u, big, 1);
+    bottom.hiddenY = bottom.y + (poolBottom + 4.6) * u;
+    const top = this.add('pool', this.width * 0.62, -big * 0.6 + poolTop * u, big * 0.6, 2);
+    top.hiddenY = top.y - (poolTop + 5.85) * u;
   }
 
   private addAmbientBlobs() {
-    const count = this.options.ambientCount;
+    const { ambientCount: count, blobSize, blobTrip, lobeSize, lobeDistance } = this.options;
     for (let i = 0; i < count; i++) {
-      const r = random(13, 21.5) * this.unit;
+      const r = pick(blobSize) * this.unit;
       const blob = this.add('ambient', ((i + 0.5) / count) * this.width + random(-6.5, 6.5) * this.unit, 0, r);
       blob.top = -r * 0.5;
       blob.bottom = this.height + r * 0.5;
-      blob.period = random(32, 50);
+      blob.period = pick(blobTrip);
       // Alternate edges, starting at the end of the path nearest the edge it enters from.
       const fromTop = i % 2 === 0;
       blob.phase = (fromTop ? 0 : Math.PI) + random(-0.3, 0.3);
       // Just far enough out that the blob and its orbiting lobe are fully hidden.
-      blob.hiddenY = fromTop ? -r * 1.35 : this.height + r * 1.35;
+      const reach = r * Math.max(1.35, lobeDistance + lobeSize * 1.24 + 0.03);
+      blob.hiddenY = fromTop ? -reach : this.height + reach;
       this.placeAmbient(blob);
     }
   }
@@ -215,7 +193,7 @@ export class LavaLamp {
       spawnAt(e);
     });
     this.svg.addEventListener('pointermove', e => {
-      if (this.dragging && performance.now() - this.lastSpawn > 70) spawnAt(e);
+      if (this.dragging && performance.now() - this.lastSpawn > this.options.dragInterval) spawnAt(e);
     });
     const stop = () => { this.dragging = false; };
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => this.svg.addEventListener(type, stop));
@@ -227,19 +205,29 @@ export class LavaLamp {
     this.gradientAngle = ((degrees - 90) * Math.PI) / 180;
   }
 
-  /** Theme or palette switches on <html> or <body> can change --lava-angle. */
+  /** Theme or palette switches on <html> or <body> can change the lamp's colors. */
   private watchStyleChanges() {
     const observer = new MutationObserver(() => this.refresh());
     for (const el of [document.documentElement, document.body]) observer.observe(el, { attributes: true });
   }
 
-  /** Only animate while on screen and the tab is visible. */
+  /** An SVG hidden by CSS, like in a theme with its own title, never counts as on screen. */
   private watchVisibility() {
-    new IntersectionObserver(([entry]) => {
-      this.onScreen = entry.isIntersecting;
-      this.onScreen ? this.start() : this.stop();
+    new IntersectionObserver(entries => {
+      this.onScreen = entries.at(-1)!.isIntersecting;
+      if (this.onScreen) this.renderer ??= LavaRenderer.create(this.svg, this.options, () => this.render());
+      this.update();
     }).observe(this.svg);
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
+    document.addEventListener('visibilitychange', () => this.update());
+  }
+
+  /** On screen, in a visible tab, with something to move. */
+  private get canRun() {
+    return this.renderer && this.onScreen && !document.hidden && this.hasMotion;
+  }
+
+  private update() {
+    this.canRun ? this.start() : this.stop();
   }
 
   private get hasMotion() {
@@ -248,19 +236,16 @@ export class LavaLamp {
 
   /** 0 before the blob's entryAt, easing to 1 once it has fully slid in. */
   private entryProgress(blob: LavaBlob) {
-    const t = Math.min(Math.max((performance.now() - blob.entryAt) / this.options.entry, 0), 1);
-    return t * t * (3 - 2 * t);
+    return blob.entryAt ? smooth((this.elapsed - blob.entryAt) / this.options.entry) : 1;
   }
 
   /** 0 while holding still after load, easing up to 1. */
   private get ambientSpeed() {
-    const progress = (performance.now() - this.createdAt - this.options.startDelay) / this.options.easeIn;
-    const t = Math.min(Math.max(progress, 0), 1);
-    return t * t * (3 - 2 * t);
+    return smooth((this.elapsed - this.options.startDelay) / this.options.easeIn);
   }
 
   private start() {
-    if (this.frame || !this.onScreen || document.hidden || !this.hasMotion) return;
+    if (this.frame || !this.canRun) return;
     this.lastTime = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -271,15 +256,20 @@ export class LavaLamp {
   }
 
   private tick = (now: number) => {
-    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    this.frame = requestAnimationFrame(this.tick);
+    // A few ms of slack, since screens don't refresh at exact intervals.
+    const minGap = this.options.fps ? 1000 / this.options.fps - 4 : 0;
+    if (now - this.lastTime < minGap) return;
+    const passed = Math.min(Math.max(now - this.lastTime, 0), 250);
+    this.elapsed += passed;
+    this.step(passed / 1000);
     this.lastTime = now;
-    this.step(dt);
     this.render();
-    this.frame = 0;
-    this.start();
+    if (!this.hasMotion) this.stop();
   };
 
   private step(dt: number) {
+    const { bubbleAcceleration, bubbleSway } = this.options;
     if (!this.reducedMotion) this.clock += dt * this.ambientSpeed;
     for (const blob of [...this.blobs]) {
       if (blob.kind === 'ambient') {
@@ -287,64 +277,61 @@ export class LavaLamp {
         this.placeAmbient(blob);
       }
       if (blob.kind !== 'spawned') continue;
-      blob.vy += blob.direction * 0.43 * this.unit * dt; // spawned bubbles speed up as they rise or sink
+      blob.vy += blob.direction * bubbleAcceleration * this.unit * dt;
       blob.y += blob.vy * dt;
-      blob.x += Math.sin(this.clock * 0.5 + blob.r) * 0.43 * this.unit * dt;
+      blob.x += Math.sin(this.clock * 0.5 + blob.r) * bubbleSway * this.unit * dt;
       if (blob.y + blob.r * 2 < 0 || blob.y - blob.r * 2 > this.height) this.remove(blob);
     }
   }
 
   private render() {
-    this.renderGradient();
-    for (const blob of this.blobs) this.renderBlob(blob);
+    const shapesOf = (blobs: LavaBlob[]) => blobs.flatMap(blob => this.buildShapes(blob));
+    this.renderer?.draw({
+      axis: this.buildGradientAxis(),
+      blobs: shapesOf(this.blobs.filter(b => b.kind !== 'spawned')),
+      bubbles: shapesOf(this.blobs.filter(b => b.kind === 'spawned')),
+    });
+  }
+
+  /** Radians traveled so far by something that repeats every `seconds`. */
+  private cycle(seconds: number) {
+    return (this.clock / seconds) * Math.PI * 2;
   }
 
   /** The liquid gradient at --lava-angle, gently swaying and sliding. */
-  private renderGradient() {
-    const { gradient } = this.scene;
-    const angle = this.gradientAngle + 0.15 * Math.sin(this.clock / 40);
-    const cx = this.width / 2 + this.width * 0.08 * Math.sin(this.clock / 55);
+  private buildGradientAxis(): [number, number, number, number] {
+    const { gradientSway, gradientSwaySeconds, gradientSlide, gradientSlideSeconds } = this.options;
+    const angle = this.gradientAngle + ((gradientSway * Math.PI) / 180) * Math.sin(this.cycle(gradientSwaySeconds));
+    const cx = this.width / 2 + gradientSlide * this.unit * Math.sin(this.cycle(gradientSlideSeconds));
     const cy = this.height / 2;
     // Long enough that the ends of the gradient reach the box's corners.
     const half = (this.width * Math.abs(Math.cos(angle)) + this.height * Math.abs(Math.sin(angle))) / 2;
     const dx = Math.cos(angle) * half;
     const dy = Math.sin(angle) * half;
-    gradient.setAttribute('x1', (cx - dx).toFixed(2));
-    gradient.setAttribute('y1', (cy - dy).toFixed(2));
-    gradient.setAttribute('x2', (cx + dx).toFixed(2));
-    gradient.setAttribute('y2', (cy + dy).toFixed(2));
+    return [cx - dx, cy - dy, cx + dx, cy + dy];
   }
 
-  private renderBlob(blob: LavaBlob) {
-    const { el, body, lobe, kind, x, r, seed } = blob;
+  /** The blob's body, plus the smaller lobe orbiting it that makes it lumpy. */
+  private buildShapes(blob: LavaBlob): LavaShape[] {
+    const { wobble, wobbleSeconds, spinSeconds, lobeSize, lobeDistance, lobeSeconds, colorSeconds, bubbleStretch } = this.options;
+    const { kind, x, r, seed, colors } = blob;
     const y = blob.hiddenY + (blob.y - blob.hiddenY) * this.entryProgress(blob);
-    const t = this.clock;
-    const isPool = kind === 'pool';
+    const mix = 0.5 - 0.5 * Math.sin(this.cycle(colorSeconds) + seed);
+    if (kind === 'pool') return [{ x, y, rx: r, ry: r, angle: 0, colors, mix }];
 
-    const wobble = (isPool ? 0.015 : 0.14) * Math.sin(t * 0.3 + seed);
-    // Rising bubbles stretch into teardrops the faster they go.
-    const rise = kind === 'spawned' ? 1 + Math.min(Math.abs(blob.vy) / (13 * this.unit), 0.35) : 1;
-    body.setAttribute('cx', x.toFixed(2));
-    body.setAttribute('cy', y.toFixed(2));
-    body.setAttribute('rx', (r * (1 + wobble)).toFixed(2));
-    body.setAttribute('ry', (r * (1 - wobble) * rise).toFixed(2));
-    if (!isPool) {
-      const spin = (seed * 37 + t * 2.5 * (seed > 50 ? 1 : -1)) % 360;
-      el.setAttribute('transform', `rotate(${spin.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})`);
-    }
-
-    if (lobe) {
-      const orbit = t * 0.12 + seed;
-      lobe.setAttribute('cx', (x + Math.cos(orbit) * r * 0.7).toFixed(2));
-      lobe.setAttribute('cy', (y + Math.sin(orbit) * r * 0.7).toFixed(2));
-      lobe.setAttribute('r', (r * (0.5 + 0.12 * Math.sin(t * 0.22 + seed))).toFixed(2));
-    }
-
-    const [from, to] = blob.colors;
-    const mix = Math.round(50 + 50 * Math.sin(t * 0.07 + seed));
-    const fill = from === to
-      ? `var(--lava-blob-${from})`
-      : `color-mix(in oklch, var(--lava-blob-${from}) ${mix}%, var(--lava-blob-${to}))`;
-    if (el.style.fill !== fill) el.style.fill = fill;
+    const squash = wobble * Math.sin(this.cycle(wobbleSeconds) + seed);
+    // Bubbles stretch into teardrops the faster they go.
+    const stretch = kind === 'spawned' ? 1 + Math.min(Math.abs(blob.vy) / (13 * this.unit), bubbleStretch) : 1;
+    const angle = seed + this.cycle(spinSeconds) * (seed > 50 ? 1 : -1);
+    const orbit = angle + seed + this.cycle(lobeSeconds);
+    const lobe = r * lobeSize * (1 + 0.24 * Math.sin(this.cycle(lobeSeconds * 0.55) + seed));
+    return [
+      { x, y, rx: r * (1 + squash), ry: r * (1 - squash) * stretch, angle, colors, mix },
+      {
+        x: x + Math.cos(orbit) * r * lobeDistance,
+        y: y + Math.sin(orbit) * r * lobeDistance,
+        rx: lobe, ry: lobe, angle: 0, colors, mix,
+      },
+    ];
   }
 }
