@@ -2,7 +2,7 @@
 title: Szechwan Green Beans
 emoji: 🫛
 rating:
-tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Vegetarian, Vegan]
 effort: easy
 prep_time: 5
 cook_time: 10
@@ -14,12 +14,14 @@ image: "https://www.allrecipes.com/thmb/uHaMkaUzWwoWVVaWG53alXlocCE=/1500x0/filt
 
 ## Ingredients
 
-- Green beans
+- 1/2 pound green beans
 - ¼ cup water
+- 2 cloves garlic
+- 1 tbps minced ginger
+- 1 tsp sesame oil
 - 1 tbsp rice vinegar
 - 2 tbsp soy sauce
-- 1 tsp sesame oil
-- Peppercorn
+- Szechwan peppercorn
 
 ## Instructions
 
