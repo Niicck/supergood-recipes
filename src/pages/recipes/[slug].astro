@@ -337,6 +337,14 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       border-top: 1px solid var(--color-border);
       padding-top: 2rem;
     }
+
+    :global([data-section="notes"] :is(ul, ol)) {
+      margin: 0 0 1rem;
+      padding-left: 1.25rem;
+    }
+    :global([data-section="notes"] ul) { list-style: disc; }
+    :global([data-section="notes"] ol) { list-style: decimal; }
+    :global([data-section="notes"] li) { margin-bottom: 0.375rem; }
   }
 
   /* Pinned just under the sticky site header (3.5rem plus its border). */
