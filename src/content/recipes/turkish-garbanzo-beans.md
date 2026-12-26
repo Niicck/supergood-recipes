@@ -2,7 +2,7 @@
 title: Turkish Garbanzo Beans
 emoji: 🧆
 rating:
-tags: [Beans, Sides, Salad, Vegetarian, Vegan, Needs Review]
+tags: [Beans, Salad, Vegetarian, Vegan, Needs Review]
 ---
 
 ## Ingredients

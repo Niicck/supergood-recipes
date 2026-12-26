@@ -2,7 +2,7 @@
 title: Butternut Squash
 emoji: 🎃
 rating:
-tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Vegetarian, Vegan]
 cook_time: 70
 servings: 4
 source_name: marthastewart.com
@@ -13,7 +13,12 @@ image: "https://www.marthastewart.com/thmb/r-YeBYvCHbtBrYeIgUrrJHa1cJA=/1500x0/f
 ## Ingredients
 
 - 1 butternut squash
+- Olive oil
 
 ## Instructions
 
-1. Cut in half, cut sides up. Cook at 425°F for 1 hour 10 minutes or so.
+1. Cut in half, cut sides up. Drizzle with olive oil. Cook at 425°F for 1 hour 10 minutes or so.
+
+## Notes
+
+It's done when the thickest part can be easily pierced with a fork/knife.

@@ -2,7 +2,7 @@
 title: Indian Eggplant Stir Fry
 emoji: 🍆
 rating:
-tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Vegetarian, Vegan, Needs Review]
 prep_time: 35
 cook_time: 15
 servings: 2

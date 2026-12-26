@@ -2,7 +2,7 @@
 title: Spicy Maple Acorn Squash
 emoji: 🍁
 rating:
-tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Vegetarian, Vegan, Needs Review]
 effort: easy
 prep_time: 5
 cook_time: 30

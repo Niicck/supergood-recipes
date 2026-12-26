@@ -2,7 +2,7 @@
 title: Side Salad
 emoji: 🥗
 rating:
-tags: [Veggies, Sides, Salad, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Salad, Vegetarian, Vegan, Needs Review]
 ---
 
 ## Ingredients

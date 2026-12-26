@@ -2,7 +2,7 @@
 title: Bhindi Masala
 emoji: 🥘
 rating:
-tags: [Veggies, Sides, Vegetarian, Vegan, Needs Review]
+tags: [Veggies, Vegetarian, Vegan, Needs Review]
 effort: easy
 prep_time: 10
 cook_time: 25
