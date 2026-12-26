@@ -80,6 +80,19 @@ Categories are ordinary tags that the recipe list promotes to big buttons: Chick
 
 Recipes converted from the old database and anything brought in with `npm run import` are tagged `Needs Review`. Remove the tag once you've checked a recipe over. To find the ones left, filter by that tag at `/recipes` or run `grep -l "Needs Review" src/content/recipes/*`.
 
+## Blog
+
+`/recipes/blog` is a changelog of what got cooked each week. It's all one file, `src/content/blog.md`, newest week at the top:
+
+```markdown
+## Week of Dec 21, 2026
+
+- [Air Fryer Tofu](/recipes/air-fryer-tofu), extra five spice
+- Leftover soup
+```
+
+List items that start with a recipe link show up as recipe rows, like on `/recipes`, with anything after the link as a note. Any other markdown works too.
+
 ## Commands
 
 | Command                  | Does                                                   |
@@ -96,10 +109,12 @@ Recipes converted from the old database and anything brought in with `npm run im
 ```text
 src/
   content/recipes/          the recipes
+  content/blog.md           the blog
   content.config.ts         frontmatter schema
   pages/index.astro         welcome page
   pages/recipes/index.astro   recipe list: search, category buttons, filters
   pages/recipes/[slug].astro  recipe page
+  pages/recipes/blog.astro  blog page
   pages/recipes/search.json.ts  data for the header search
   components/               RecipeRow, HeaderSearch, ThemeSwitcher
   layouts/Base.astro        site shell and theme bootstrapping

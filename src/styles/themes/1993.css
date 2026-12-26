@@ -153,6 +153,10 @@
   .site-main .recipe-source { display: block; margin: 12px 0; }
   .site-main .recipe-footer { margin-top: 32px; }
 
+  /* Blog */
+  .site-main .blog { max-width: 760px; margin: 0 auto; }
+  .site-main .blog .recipes-list > li:not(.recipe-row) { padding: 4px 8px; border: none; }
+
   @media print {
     .site-footer { display: none; }
   }

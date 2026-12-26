@@ -49,6 +49,8 @@ const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
       ))}
     </nav>
 
+    <p class="blog-link"><a href="/recipes/blog">need some ideas?</a></p>
+
     <div class="list-header">
       <p class="results-count" id="results-count">
         {recipes.length} recipe{recipes.length !== 1 ? 's' : ''}
@@ -313,6 +315,17 @@ const tags = [...new Set(recipes.flatMap(r => r.data.tags))]
     align-items: center;
     justify-content: space-between;
     margin-top: 0.5rem;
+  }
+
+  .blog-link {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+
+    a {
+      color: var(--color-accent);
+      &:hover { text-decoration: underline; }
+    }
   }
 
   .results-count {

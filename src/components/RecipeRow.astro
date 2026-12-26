@@ -4,9 +4,11 @@ import { filterTags, placeholderEmoji, searchText, totalTime, type Recipe } from
 
 interface Props {
   recipe: Recipe;
+  /** HTML shown ahead of the recipe's own details. */
+  note?: string;
 }
 
-const { recipe } = Astro.props;
+const { recipe, note } = Astro.props;
 const { title, description, effort, image, rating } = recipe.data;
 const href = `/recipes/${recipe.id}`;
 const minutes = totalTime(recipe);
@@ -26,7 +28,7 @@ const details = [minutes > 0 && `${minutes} min`, effortLabel, description].filt
   </div>
   <div class="row-main">
     <a href={href} class="row-title">{title}</a>
-    {details && <p class="row-details">{details}</p>}
+    {(note || details) && <p class="row-details"><Fragment set:html={note} />{note && details && ' · '}{details}</p>}
   </div>
   {rating && <Stars rating={rating} />}
 </li>

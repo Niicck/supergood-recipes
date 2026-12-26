@@ -1,8 +1,8 @@
 ---
 title: Air Fryer Eggplant
 emoji: 🍆
-rating:
-tags: [Veggies, Vegetarian, Vegan, Needs Review]
+rating: 4
+tags: [Veggies, Vegetarian, Vegan]
 effort: easy
 prep_time: 5
 cook_time: 15

@@ -1,6 +1,6 @@
 ---
 title: Mediterranean Lasagna
-emoji: 🧀
+emoji: 🏛️
 rating:
 tags: [Pasta, Vegetarian, Meal Prep, Needs Review]
 effort: medium

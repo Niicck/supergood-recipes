@@ -1,0 +1,86 @@
+---
+/** A changelog of what got cooked each week, written in src/content/blog.md. */
+import Base from '../../layouts/Base.astro';
+import RecipeRow from '../../components/RecipeRow.astro';
+import { compiledContent } from '../../content/blog.md';
+import { getRecipes } from '../../lib/recipes';
+
+const recipes = new Map((await getRecipes()).map(recipe => [recipe.id, recipe]));
+
+// List items that start with a recipe link become recipe rows; everything else stays as written.
+const RECIPE_ITEM = /(<li><a href="\/recipes\/[\w-]+"[^>]*>[\s\S]*?<\/li>)/;
+const html = (await compiledContent()).replace(/<ul>[\s\S]*?<\/ul>/g, list =>
+  RECIPE_ITEM.test(list) ? list.replace('<ul>', '<ul class="recipes-list">') : list);
+
+const parts = html.split(RECIPE_ITEM).map(part => {
+  const [, id, note] = part.match(/^<li><a href="\/recipes\/([\w-]+)"[^>]*>[\s\S]*?<\/a>([\s\S]*)<\/li>$/) ?? [];
+  if (id && !recipes.has(id)) console.warn(`[blog] no recipe called "${id}"`);
+  return { html: part, recipe: id ? recipes.get(id) : undefined, note: note?.replace(/^[\s,:;–—-]+/, '').trim() };
+});
+---
+
+<Base title="flog" description="(food log)">
+  <article class="blog">
+    <h1 class="blog-title">what I've been cooking</h1>
+    <div class="blog-weeks">
+      {parts.map(part => part.recipe
+        ? <RecipeRow recipe={part.recipe} note={part.note} />
+        : <Fragment set:html={part.html} />)}
+    </div>
+    <a href="/recipes" class="btn-ghost" data-back>← All recipes</a>
+  </article>
+</Base>
+
+<style>
+  .blog {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .blog-title {
+    margin: 0 0 2rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  /* Rendered markdown: each ## week and what follows it is a <section>. */
+  .blog-weeks {
+    line-height: 1.7;
+
+    :global(section) { margin-bottom: 3rem; }
+
+    :global(h2) {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-serif);
+      font-size: 1.375rem;
+      font-weight: 600;
+    }
+
+    :global(h3) { margin: 0.75rem 0 0.25rem; font-weight: 700; }
+    :global(section > p) { margin: 0 0 0.75rem; }
+    :global(ul) { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: disc; }
+    :global(ol) { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: decimal; }
+    :global(img) { max-width: 100%; }
+
+    :global(a:not(.row-title)) {
+      color: var(--color-accent);
+      &:hover { text-decoration: underline; }
+    }
+
+    :global(.recipes-list) {
+      padding: 0;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.5;
+      list-style: none;
+    }
+
+    /* Items without a recipe page, in among the rows. */
+    :global(.recipes-list > li:not(.recipe-row)) {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+</style>
