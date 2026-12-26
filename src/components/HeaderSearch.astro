@@ -1,0 +1,212 @@
+---
+/** Recipe search for the header, with suggestions as you type. Enter without picking one opens the filtered list. */
+---
+
+<form class="header-search" action="/recipes" role="search">
+  <input
+    class="header-search-input"
+    type="search"
+    name="q"
+    placeholder="search recipes"
+    autocomplete="off"
+    role="combobox"
+    aria-label="Search recipes"
+    aria-autocomplete="list"
+    aria-expanded="false"
+    aria-controls="header-search-results"
+  />
+  <div class="header-search-results" id="header-search-results" role="listbox" aria-label="Recipes" hidden></div>
+  <template>
+    <a class="header-search-option" role="option" aria-selected="false" tabindex="-1">
+      <span class="header-search-emoji" aria-hidden="true"></span>
+      <span class="header-search-label"></span>
+    </a>
+  </template>
+</form>
+
+<script>
+  import type { SearchEntry } from '../pages/recipes/search.json';
+
+  const MAX_SUGGESTIONS = 7;
+
+  const form = document.querySelector<HTMLFormElement>('.header-search')!;
+  const input = form.querySelector('input')!;
+  const results = form.querySelector<HTMLElement>('.header-search-results')!;
+  const template = form.querySelector('template')!;
+  let entries: Promise<SearchEntry[]> | undefined;
+  let active = -1;
+
+  const options = () => Array.from(results.children) as HTMLAnchorElement[];
+
+  function loadEntries() {
+    entries ??= fetch('/recipes/search.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`Search: ${response.status}`);
+        return response.json();
+      })
+      .catch(() => {
+        entries = undefined; // try again on the next keystroke
+        return [];
+      });
+    return entries;
+  }
+
+  /** Title matches first (start of the title, then of a word), then tags and ingredients. */
+  function rank(entry: SearchEntry, query: string) {
+    const title = entry.title.toLowerCase();
+    if (title.startsWith(query)) return 0;
+    if (title.includes(` ${query}`)) return 1;
+    if (title.includes(query)) return 2;
+    return entry.text.includes(query) ? 3 : -1;
+  }
+
+  function buildOption(label: string, href: string, emoji: string) {
+    const option = (template.content.cloneNode(true) as DocumentFragment).querySelector('a')!;
+    option.href = href;
+    option.querySelector('.header-search-emoji')!.textContent = emoji;
+    option.querySelector('.header-search-label')!.textContent = label;
+    return option;
+  }
+
+  function setActive(index: number) {
+    active = index;
+    options().forEach((option, i) => {
+      option.setAttribute('aria-selected', String(i === active));
+      if (i === active) option.scrollIntoView({ block: 'nearest' });
+    });
+    const id = options()[active]?.id;
+    id ? input.setAttribute('aria-activedescendant', id) : input.removeAttribute('aria-activedescendant');
+  }
+
+  function setOpen(open: boolean) {
+    results.hidden = !open;
+    input.setAttribute('aria-expanded', String(open));
+    if (!open) setActive(-1);
+  }
+
+  async function suggest() {
+    const typed = input.value;
+    const query = typed.trim().toLowerCase();
+    if (!query) return setOpen(false);
+    const all = await loadEntries();
+    if (input.value !== typed || document.activeElement !== input) return;
+
+    const found = all
+      .map(entry => ({ entry, rank: rank(entry, query) }))
+      .filter(match => match.rank >= 0)
+      .sort((a, b) => a.rank - b.rank)
+      .map(match => match.entry);
+    const shown = found.slice(0, MAX_SUGGESTIONS).map(e => buildOption(e.title, e.href, e.emoji));
+    if (found.length > MAX_SUGGESTIONS) {
+      shown.push(buildOption(`See all ${found.length} recipes`, `/recipes?q=${encodeURIComponent(typed.trim())}`, ''));
+    }
+    shown.forEach((option, i) => { option.id = `header-search-option-${i}`; });
+    results.replaceChildren(...shown);
+    results.dataset.empty = 'no recipes match';
+    setOpen(true);
+    setActive(-1);
+  }
+
+  input.addEventListener('focus', () => { loadEntries(); suggest(); });
+  input.addEventListener('input', suggest);
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const count = options().length;
+    if (e.key === 'Escape' && !results.hidden) {
+      e.preventDefault(); // the first Escape only closes the list
+      setOpen(false);
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !results.hidden && count) {
+      e.preventDefault();
+      // -1 is the input itself, so arrowing past either end returns to what was typed.
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActive(((active + 1 + step + count + 1) % (count + 1)) - 1);
+    }
+  });
+  form.addEventListener('submit', e => {
+    const chosen = options()[active];
+    if (!chosen && input.value.trim()) return;
+    e.preventDefault();
+    chosen?.click();
+  });
+  // Keeps focus in the input, so the list doesn't close before a click on it lands.
+  results.addEventListener('mousedown', e => e.preventDefault());
+  results.addEventListener('click', () => setOpen(false));
+  input.addEventListener('blur', () => setOpen(false));
+</script>
+
+<style>
+  .header-search {
+    position: relative;
+    flex: 0 1 18rem;
+    min-width: 0;
+  }
+
+  .header-search-input {
+    width: 100%;
+    height: 2rem;
+    padding: 0 0.625rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    outline: none;
+
+    &::placeholder { color: var(--color-text-muted); }
+
+    &:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent);
+    }
+  }
+
+  .header-search-results {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: 0;
+    left: 0;
+    z-index: 50;
+    max-height: calc(100dvh - 5rem);
+    padding: 0.375rem;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    &[hidden] { display: none; }
+
+    &:empty::before {
+      content: attr(data-empty);
+      display: block;
+      padding: 0.4rem 0.625rem;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .header-search-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.625rem;
+    border-radius: calc(var(--radius) - 2px);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-selected="true"] { background: var(--color-border); }
+  }
+
+  .header-search-emoji:empty { display: none; }
+
+  @media (max-width: 640px) {
+    /* The list spans the screen instead of the narrow input. */
+    .header-search { position: static; }
+    .header-search-results { right: 1rem; left: 1rem; }
+    .header-search-option { padding-block: 0.625rem; }
+    /* iOS zooms the page into inputs smaller than 16px. */
+    .header-search-input { font-size: 1rem; }
+  }
+</style>

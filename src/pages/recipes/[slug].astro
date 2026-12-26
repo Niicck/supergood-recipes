@@ -71,7 +71,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
 
       {tags.length > 0 && (
         <div class="recipe-tags">
-          {tags.map(tag => <a href={`/?tag=${tagSlug(tag)}`} class="tag-pill">{tag}</a>)}
+          {tags.map(tag => <a href={`/recipes?tag=${tagSlug(tag)}`} class="tag-pill">{tag}</a>)}
         </div>
       )}
 
@@ -96,7 +96,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     </div>
 
     <footer class="recipe-footer">
-      <a href="/" class="btn-ghost" data-back>← All recipes</a>
+      <a href="/recipes" class="btn-ghost" data-back>← All recipes</a>
     </footer>
   </article>
 </Base>

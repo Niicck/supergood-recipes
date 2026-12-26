@@ -35,7 +35,7 @@ The filename becomes the URL: `minestrone.md` → `/recipes/minestrone`.
 ---
 title: Minestrone
 description: One-line summary for the card.   # optional
-rating: 4                # optional, 1-5 stars; the home page lists highest first
+rating: 4                # optional, 1-5 stars; the recipe list shows highest first
 tags: [Veggies, Beans, Soup]   # Chicken, Meat, Vegan Mains, Carbs, Beans, Lentils, Veggies, Salad are categories
 effort: easy             # easy | medium | hard
 prep_time: 15            # minutes
@@ -70,15 +70,15 @@ Anything else: history, tweaks, what worked.
 
 Only `title` is required. The schema is in `src/content.config.ts`, and the build fails on invalid frontmatter.
 
-Use the `## Ingredients`, `## Instructions` and `## Notes` headings exactly as written. The recipe page puts Ingredients and Instructions side by side on desktop and in tabs on mobile, and the index searches the Ingredients section. `###` headings inside Ingredients become group labels.
+Use the `## Ingredients`, `## Instructions` and `## Notes` headings exactly as written. The recipe page puts Ingredients and Instructions side by side on desktop and in tabs on mobile, and the recipe list searches the Ingredients section. `###` headings inside Ingredients become group labels.
 
 ### Categories
 
-Categories are ordinary tags that the home page promotes to big buttons: Chicken, Meat, Vegan Mains, Carbs, Beans, Lentils, Veggies, Salad. A recipe shows under every category it's tagged with. The list and each category's emoji live in `CATEGORIES` in `src/lib/recipes.ts`.
+Categories are ordinary tags that the recipe list promotes to big buttons: Chicken, Meat, Vegan Mains, Carbs, Beans, Lentils, Veggies, Salad. A recipe shows under every category it's tagged with. The list and each category's emoji live in `CATEGORIES` in `src/lib/recipes.ts`.
 
 ### Needs Review
 
-Recipes converted from the old database and anything brought in with `npm run import` are tagged `Needs Review`. Remove the tag once you've checked a recipe over. To find the ones left, filter by that tag on the home page or run `grep -l "Needs Review" src/content/recipes/*`.
+Recipes converted from the old database and anything brought in with `npm run import` are tagged `Needs Review`. Remove the tag once you've checked a recipe over. To find the ones left, filter by that tag at `/recipes` or run `grep -l "Needs Review" src/content/recipes/*`.
 
 ## Commands
 
@@ -97,9 +97,11 @@ Recipes converted from the old database and anything brought in with `npm run im
 src/
   content/recipes/          the recipes
   content.config.ts         frontmatter schema
-  pages/index.astro         index: search, category buttons, filters
+  pages/index.astro         welcome page
+  pages/recipes/index.astro   recipe list: search, category buttons, filters
   pages/recipes/[slug].astro  recipe page
-  components/               RecipeRow, ThemeSwitcher
+  pages/recipes/search.json.ts  data for the header search
+  components/               RecipeRow, HeaderSearch, ThemeSwitcher
   layouts/Base.astro        site shell and theme bootstrapping
   lib/recipes.ts            collection helpers
   lib/rehype-recipe-sections.mjs  wraps each ## section so pages can lay them out

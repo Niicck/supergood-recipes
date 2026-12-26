@@ -51,6 +51,13 @@
   .recipe-body [data-section] > h2 { display: block !important; }
   .recipe-body [data-section="notes"] { border: none; padding: 0; }
 
+  /* Header search: a plain boxed field and list of links. */
+  .header-search-input,
+  .header-search-results { border: 1px solid #767676; box-shadow: none; }
+  .header-search-option { color: var(--color-accent); text-decoration: underline; }
+  .header-search-option:is(:hover, [aria-selected="true"]) { background: #ddd; }
+  .header-search-emoji { display: none; }
+
   /* The title page is plain browser text in 1993. */
   .title-page :is(.title-welcome, .welcome-text, .title-to, .title-site) { all: revert; }
   .title-page .welcome-svg { display: none; }

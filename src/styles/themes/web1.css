@@ -84,6 +84,17 @@
   }
   .search-input:focus { border: var(--bevel-in); box-shadow: none; outline: 1px dotted #000; }
 
+  .header-search-input,
+  .header-search-input:focus {
+    border-radius: 0;
+    border: var(--bevel-in);
+    background: #fff;
+    box-shadow: none;
+  }
+  .header-search-results { border-radius: 0; border: var(--bevel-out); background: #c0c0c0; box-shadow: 2px 2px 0 #000; }
+  .header-search-option { border-radius: 0; color: #000; text-decoration: none; }
+  .header-search-option:is(:hover, [aria-selected="true"]) { background: #000080; color: #fff; }
+
   /* Dark goldenrod: plain goldenrod disappears on the gray. */
   .sun { fill: #b8860b; }
 

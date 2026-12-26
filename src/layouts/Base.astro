@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import HeaderSearch from '../components/HeaderSearch.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import Sun from '../components/Sun.astro';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { title, description = 'My personal recipe collection', bareHeader = false } = Astro.props;
+const onRecipesRoute = /^\/recipes(\/|$)/.test(Astro.url.pathname);
 const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergood recipes`;
 ---
 
@@ -40,6 +42,7 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
         {!bareHeader && (
           <a href="/" class="site-logo" aria-label="supergood site">supergood<Sun />site</a>
         )}
+        {onRecipesRoute && <HeaderSearch />}
         <div class="theme-slot"><ThemeSwitcher /></div>
       </div>
     </header>
@@ -51,18 +54,19 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
     <footer class="site-footer">
       <div class="footer-inner">
         <a href="/" class="footer-name" aria-label="supergood site">supergood<Sun />site</a>
+        <p class="footer-copyright">© 2026</p>
       </div>
     </footer>
 
     <script>
-      // Back links return to the index with its last filters, via history when we came from there.
+      // Back links return to the recipe list with its last filters, via history when we came from there.
       document.querySelectorAll<HTMLAnchorElement>('a[data-back]').forEach(link => {
-        let indexUrl = '/';
-        try { indexUrl = sessionStorage.getItem('sg-index-url') ?? '/'; } catch {}
-        link.href = indexUrl;
+        let listUrl = '/recipes';
+        try { listUrl = sessionStorage.getItem('sg-recipes-url') ?? listUrl; } catch {}
+        link.href = listUrl;
         link.addEventListener('click', e => {
           const ref = document.referrer && new URL(document.referrer);
-          if (ref && ref.origin === location.origin && ref.pathname === '/' && history.length > 1) {
+          if (ref && ref.origin === location.origin && /^\/recipes\/?$/.test(ref.pathname) && history.length > 1) {
             e.preventDefault();
             history.back();
           }
@@ -123,6 +127,7 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
     color: var(--color-text);
     text-decoration: none;
     margin-right: auto;
+    white-space: nowrap;
 
     &:hover {
       color: var(--color-accent);
@@ -159,8 +164,20 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
     &:hover { color: var(--color-accent); }
   }
 
+  .footer-copyright {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
   @media (max-width: 768px) {
     .site-main { padding-top: 1rem; padding-bottom: 4rem; }
+  }
+
+  /* Room for the logo and search side by side on phones. */
+  @media (max-width: 640px) {
+    .header-inner { gap: 0.625rem; }
+    .site-logo { font-size: 1rem; }
   }
 
   @media print {

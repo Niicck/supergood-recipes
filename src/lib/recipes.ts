@@ -31,6 +31,15 @@ export function primaryCategory(recipe: Recipe) {
   return CATEGORIES.find(c => recipe.data.tags.includes(c.tag)) ?? MISC_CATEGORY;
 }
 
+export function placeholderEmoji(recipe: Recipe): string {
+  return recipe.data.emoji ?? primaryCategory(recipe).emoji;
+}
+
+/** Everything search looks through: title, tags and ingredients, lowercased. */
+export function searchText(recipe: Recipe): string {
+  return [recipe.data.title, ...recipe.data.tags, section(recipe, 'Ingredients')].join(' ').toLowerCase();
+}
+
 /** Tag slugs the index filters on, including the computed Misc category. */
 export function filterTags(recipe: Recipe): string[] {
   const slugs = recipe.data.tags.map(tagSlug);
