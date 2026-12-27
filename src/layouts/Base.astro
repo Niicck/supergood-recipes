@@ -12,7 +12,8 @@ interface Props {
 }
 
 const { title, description = 'My personal recipe collection', bareHeader = false } = Astro.props;
-const onRecipesRoute = /^\/recipes(\/|$)/.test(Astro.url.pathname);
+// The list at /recipes has its own, bigger search.
+const showHeaderSearch = /^\/recipes\/./.test(Astro.url.pathname);
 const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergood recipes`;
 ---
 
@@ -42,7 +43,7 @@ const pageTitle = title === 'Home' ? 'supergood recipes' : `${title} · supergoo
         {!bareHeader && (
           <a href="/" class="site-logo" aria-label="supergood site">supergood<Sun />site</a>
         )}
-        {onRecipesRoute && <HeaderSearch />}
+        {showHeaderSearch && <HeaderSearch />}
         <div class="theme-slot"><ThemeSwitcher /></div>
       </div>
     </header>

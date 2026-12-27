@@ -124,20 +124,16 @@
   /* Home */
   .site-main .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 
-  /* Categories: a grid that reflows to the width, drawn like a border=1 table of buttons. */
+  /* Categories: a grid of buttons that reflows to the width. */
   .site-main .category-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
-    gap: 10px;
-    padding: 6px;
+    gap: 6px;
     margin: 12px 0;
-    border: 1px outset #999;
   }
   .site-main .category-block {
     margin: 0;
     width: 100%;
-    outline: 1px inset #999;
-    outline-offset: 3px;
   }
   .site-main .list-header { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin: 20px 0 8px; }
   .site-main .results-count { margin: 0; }
@@ -146,11 +142,14 @@
 
   /* Recipe page */
   .site-main .hero-image-wrap { max-width: 480px; margin: 8px 0; }
-  .site-main .hero-image { width: 100%; height: auto; }
   .site-main .meta-label::after { content: none; }
   .site-main .meta-label { font-weight: bold; }
   .site-main .recipe-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0; }
   .site-main .recipe-source { display: block; margin: 12px 0; }
+  .site-main .recipe-source-text { display: inline; }
+  .site-main .recipe-source-text::after { content: " "; }
+  .site-main :is(.recipe-source strong, .recipe-source-cta) { font-weight: normal; color: inherit; }
+  .site-main .wip-emoji { display: none; }
   .site-main .recipe-footer { margin-top: 32px; }
 
   /* Blog */

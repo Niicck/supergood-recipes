@@ -88,7 +88,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
       {needsReview && (
         <p class="recipe-wip">
           <span class="wip-emoji">🚧</span>
-          <span>This recipe is still getting worked out.{source_url && ' Check the original link for full instructions.'}</span>
+          <span>This recipe is still getting worked out.{source_url && ' Check the original link for fully vetted instructions.'}</span>
           <span class="wip-emoji">🚧</span>
         </p>
       )}
@@ -264,6 +264,8 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
   }
 
   .recipe-wip { margin: 0; line-height: 1.4; }
+  .wip-emoji:first-child { margin-right: 0.25rem; }
+  .wip-emoji:last-child { margin-left: 0.25rem; }
 
   /* ── Body: rendered markdown, split into sections by rehype-recipe-sections ── */
   .recipe-body {
