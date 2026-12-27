@@ -1,6 +1,6 @@
 ---
 import Stars from './Stars.astro';
-import { filterTags, placeholderEmoji, searchText, totalTime, type Recipe } from '../lib/recipes';
+import { filterTags, formatMinutes, placeholderEmoji, searchText, totalTime, type Recipe } from '../lib/recipes';
 
 interface Props {
   recipe: Recipe;
@@ -13,7 +13,7 @@ const { title, description, effort, image, rating } = recipe.data;
 const href = `/recipes/${recipe.id}`;
 const minutes = totalTime(recipe);
 const effortLabel = effort && effort[0].toUpperCase() + effort.slice(1);
-const details = [minutes > 0 && `${minutes} min`, effortLabel, description].filter(Boolean).join(' · ');
+const details = [minutes > 0 && formatMinutes(minutes), effortLabel, description].filter(Boolean).join(' · ');
 ---
 
 <li

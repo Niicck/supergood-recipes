@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Stars from '../../components/Stars.astro';
-import { getRecipes, section, tagSlug, totalTime, type Recipe } from '../../lib/recipes';
+import { formatMinutes, getRecipes, section, tagSlug, totalTime, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
   const recipes = await getRecipes();
@@ -13,6 +13,7 @@ const { recipe } = Astro.props as { recipe: Recipe };
 const { Content } = await render(recipe);
 const { title, description, image, prep_time, cook_time, effort, servings, servings_unit, tags, source_url, source_name, rating } = recipe.data;
 const minutes = totalTime(recipe);
+const needsReview = tags.some(tag => tagSlug(tag) === 'needs-review');
 // Mobile shows one of ingredients/instructions at a time, but only when there are both to switch between.
 const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instructions'));
 ---
@@ -40,19 +41,19 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
         {prep_time && (
           <div class="meta-item">
             <span class="meta-label">Prep</span>
-            <span class="meta-value">{prep_time} min</span>
+            <span class="meta-value">{formatMinutes(prep_time)}</span>
           </div>
         )}
         {cook_time && (
           <div class="meta-item">
             <span class="meta-label">Cook</span>
-            <span class="meta-value">{cook_time} min</span>
+            <span class="meta-value">{formatMinutes(cook_time)}</span>
           </div>
         )}
         {minutes > 0 && (
           <div class="meta-item">
             <span class="meta-label">Total</span>
-            <span class="meta-value">{minutes} min</span>
+            <span class="meta-value">{formatMinutes(minutes)}</span>
           </div>
         )}
         {servings && (
@@ -82,6 +83,14 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
           </span>
           <span class="recipe-source-cta">Visit the original →</span>
         </a>
+      )}
+
+      {needsReview && (
+        <p class="recipe-wip">
+          <span class="wip-emoji">🚧</span>
+          <span>This recipe is still getting worked out.{source_url && ' Check the original link for full instructions.'}</span>
+          <span class="wip-emoji">🚧</span>
+        </p>
       )}
     </header>
 
@@ -254,6 +263,8 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
     white-space: nowrap;
   }
 
+  .recipe-wip { margin: 0; line-height: 1.4; }
+
   /* ── Body: rendered markdown, split into sections by rehype-recipe-sections ── */
   .recipe-body {
     display: grid;
@@ -399,7 +410,7 @@ const tabbed = Boolean(section(recipe, 'Ingredients') && section(recipe, 'Instru
 
   @media print {
     .recipe-detail { gap: 0.75rem; max-width: none; }
-    .hero-image-wrap, .recipe-tags, .tab-bar, .recipe-footer { display: none !important; }
+    .hero-image-wrap, .recipe-tags, .recipe-wip, .tab-bar, .recipe-footer { display: none !important; }
     .recipe-header { gap: 0.25rem; }
     .recipe-title { font-size: 1.5rem; }
     .recipe-description { font-size: 0.875rem; }

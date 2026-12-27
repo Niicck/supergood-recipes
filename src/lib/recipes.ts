@@ -50,6 +50,13 @@ export function totalTime(recipe: Recipe): number {
   return (recipe.data.prep_time ?? 0) + (recipe.data.cook_time ?? 0);
 }
 
+/** 45 -> "45 min", 60 -> "1 hr", 140 -> "2 hr 20 min" */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours > 0 && `${hours} hr`, rest > 0 && `${rest} min`].filter(Boolean).join(' ');
+}
+
 /** Raw markdown of the `## <heading>` section, or '' if the recipe has none. */
 export function section(recipe: Recipe, heading: string): string {
   const match = recipe.body?.match(new RegExp(`^## ${heading}\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'mi'));

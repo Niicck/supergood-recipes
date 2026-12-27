@@ -1,6 +1,6 @@
 ---
 title: Jamaican Rice and Beans
-emoji: 🌴
+emoji: 🇯🇲
 rating:
 tags: [Carbs, Beans, Needs Review]
 effort: easy

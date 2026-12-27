@@ -21,7 +21,7 @@ const parts = html.split(RECIPE_ITEM).map(part => {
 
 <Base title="flog" description="(food log)">
   <article class="blog">
-    <h1 class="blog-title">what I've been cooking</h1>
+    <h1 class="blog-title">What I've been cooking</h1>
     <div class="blog-weeks">
       {parts.map(part => part.recipe
         ? <RecipeRow recipe={part.recipe} note={part.note} />
