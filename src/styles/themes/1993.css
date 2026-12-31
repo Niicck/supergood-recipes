@@ -154,7 +154,19 @@
 
   /* Blog */
   .site-main .blog { max-width: 760px; margin: 0 auto; }
-  .site-main .blog .recipes-list > li:not(.recipe-row) { padding: 4px 8px; border: none; }
+  .site-main .blog .recipes-list > li:not(.recipe-row) { display: table-row; font-weight: normal; text-indent: 8px; }
+  .site-main .blog .recipes-list > li:not(.recipe-row)::before {
+    content: "";
+    position: static;
+    display: table-cell;
+    width: 48px;
+    height: 48px;
+    border: 1px inset #999;
+    border-radius: 0;
+    background: url(/zeroscaped/text-file.png) no-repeat center / 26px 32px;
+    image-rendering: pixelated;
+  }
+  .site-main .blog .recipes-list > li > ul { margin: 0 0 8px; text-indent: 0; }
 
   @media print {
     .site-footer { display: none; }

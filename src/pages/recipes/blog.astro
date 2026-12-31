@@ -7,10 +7,16 @@ import { getRecipes } from '../../lib/recipes';
 
 const recipes = new Map((await getRecipes()).map(recipe => [recipe.id, recipe]));
 
-// List items that start with a recipe link become recipe rows; everything else stays as written.
-const RECIPE_ITEM = /(<li><a href="\/recipes\/[\w-]+"[^>]*>[\s\S]*?<\/li>)/;
-const html = (await compiledContent()).replace(/<ul>[\s\S]*?<\/ul>/g, list =>
-  RECIPE_ITEM.test(list) ? list.replace('<ul>', '<ul class="recipes-list">') : list);
+// Outer bullets are the entries; bullets nested inside them are ingredients.
+let depth = 0;
+const html = (await compiledContent()).replace(/<(\/?)([uo]l)\b[^>]*>/g, (tag, closing, name) => {
+  if (closing) depth--;
+  else if (depth++ === 0 && name === 'ul') return '<ul class="recipes-list">';
+  return tag;
+}).replace(/<li>\s*(?=<ul>)/g, '<li class="untitled">');
+
+// Entries that are just a recipe link and maybe a note become recipe rows; the rest stay as written.
+const RECIPE_ITEM = /(<li><a href="\/recipes\/[\w-]+"[^>]*>(?:(?!<\/?li>)[\s\S])*<\/li>)/;
 
 const parts = html.split(RECIPE_ITEM).map(part => {
   const [, id, note] = part.match(/^<li><a href="\/recipes\/([\w-]+)"[^>]*>[\s\S]*?<\/a>([\s\S]*)<\/li>$/) ?? [];
@@ -77,10 +83,39 @@ const parts = html.split(RECIPE_ITEM).map(part => {
       list-style: none;
     }
 
-    /* Items without a recipe page, in among the rows. */
+    /* Entries without a recipe page, lined up with the rows. */
     :global(.recipes-list > li:not(.recipe-row)) {
-      padding: 0.75rem 0.5rem;
+      position: relative;
+      min-height: 5rem;
+      align-content: center;
+      padding: 0.75rem 0.5rem 0.75rem 5rem;
       border-bottom: 1px solid var(--color-border);
+      font-family: var(--font-serif);
+      font-size: 1.0625rem;
+      font-weight: 600;
     }
+    :global(.recipes-list > li:not(.recipe-row)::before) {
+      content: '🍽️';
+      position: absolute;
+      top: 0.75rem;
+      left: 0.5rem;
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: var(--radius);
+      background: var(--color-tag-bg, var(--color-border));
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    :global(.recipes-list > li > ul) {
+      margin: 0.25rem 0 0;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+    /* Pulls the first line's text level with the top of the icon. */
+    :global(.recipes-list > .untitled > ul) { margin-top: -0.25rem; }
   }
 </style>

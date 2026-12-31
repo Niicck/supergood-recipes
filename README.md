@@ -88,10 +88,12 @@ Recipes converted from the old database and anything brought in with `npm run im
 ## Week of Dec 21, 2026
 
 - [Air Fryer Tofu](/recipes/air-fryer-tofu), extra five spice
-- Leftover soup
+- Noodle bowl
+  - Soba noodles
+  - Bok choy
 ```
 
-List items that start with a recipe link show up as recipe rows, like on `/recipes`, with anything after the link as a note. Any other markdown works too.
+Bullets that are just a recipe link show up as recipe rows, like on `/recipes`, with anything after the link as a note. Any other bullet is a one-off meal, with its ingredients as sub-bullets; leave the outer bullet empty (`-`) to skip the title. Any other markdown works too.
 
 ## Commands
 

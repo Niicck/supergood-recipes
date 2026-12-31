@@ -107,6 +107,8 @@
   .category-block:active { transform: none; }
   .filters-panel { border-radius: 0; border: 2px groove #fff; background: #c0c0c0; }
   .row-thumb { border-radius: 0; border: var(--bevel-in); background: #a8a8a8; }
+  .blog .recipes-list > li:not(.recipe-row) { min-height: 4.4rem; padding-block: 0.4rem; border-bottom: 1px dotted #808080; }
+  .blog .recipes-list > li:not(.recipe-row)::before { top: 0.4rem; border: var(--bevel-in); background: #a8a8a8; }
   .filter-row { gap: 0.25rem; }
   .recipes-list { border-top: 2px groove #fff; }
   .recipe-row {
